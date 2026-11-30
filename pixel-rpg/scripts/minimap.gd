@@ -86,6 +86,15 @@ var _poll_t := 0.0
 var _fog_obj = null
 var _fog_ver := -1
 var _fog_tex: ImageTexture = null
+# t50 (30.11) «Туман войны в закрытых пространствах»: кэш вуали памяти для
+# cave/ashen/mini_* — пересборка только при смене версии зоны DungeonFog.
+# Не-посещённое — C_FOG; блипы закрытых зон гаснут, пока клетка не посещена
+# (вердикт: «только после первого наблюдения»). OFF-тумблер и легаси-полное-
+# открытие дают open_all => is_seen всюду, вуаль прозрачная, блипы прежние.
+var _dg_obj = null
+var _dg_zone := ""
+var _dg_ver := -1
+var _dg_tex: ImageTexture = null
 
 # --- переключатель: user://minimap_cfg.json (дефолт — ВКЛ), контракт ClickMove ---
 
@@ -433,6 +442,60 @@ func _fog_known(t: Vector2i) -> bool:
 	var fog = GameState.wm_fog
 	return fog == null or fog.is_discovered(t.x, t.y)
 
+## t50 (30.11): «известно ли» для закрытой зоны (cave/ashen/mini_*) — память
+# DungeonFog (зона посещённости). Вне закрытых зон / при отсутствии модели —
+# «известно» (прежнее поведение без изменений).
+func _dg_known(t: Vector2i) -> bool:
+	var z := _dg_zone_of(_zone)
+	if z == "":
+		return true
+	if GameState.dg_fog == null or not GameState.fog_dungeons:
+		return true
+	if not GameState.dg_fog.zones.has(z):
+		return false
+	return (GameState.dg_fog.zones[z] as RefCounted).is_seen(t.x, t.y)
+
+## Ключ памяти DungeonFog по имени зоны миникарты ("" — не закрытая зона).
+static func _dg_zone_of(zone: String) -> String:
+	if zone == "cave" or zone == "ashen":
+		return zone
+	if zone.begins_with("mini_"):
+		return zone
+	return ""
+
+## Вуаль памяти закрытой зоны (тот же 1px=1клетка rect, что у _grid_tex);
+# пересборка только при смене версии зоны. null — вуали нет (не закрытая/
+# нет модели/OFF => прозрачная: прежний вид).
+func _ensure_dg_tex() -> ImageTexture:
+	var key := _dg_zone_of(_zone)
+	if key == "" or _grid_w <= 0 or _grid_h <= 0:
+		return null
+	if GameState.dg_fog == null:
+		return null
+	var z = GameState.dg_fog.zones.get(key, null)
+	if z == null:
+		# зоны ещё нет (герой не заходил): всё неизвестно — сплошная вуаль;
+		# при входе world создаст зону, версия вырастет, пересоберём
+		if _dg_obj == GameState.dg_fog and _dg_zone == key and _dg_ver == -2 and _dg_tex != null:
+			return _dg_tex
+		var img0 := Image.create(_grid_w, _grid_h, false, Image.FORMAT_RGBA8)
+		img0.fill(C_FOG)
+		_dg_tex = ImageTexture.create_from_image(img0)
+		_dg_obj = GameState.dg_fog
+		_dg_zone = key
+		_dg_ver = -2
+		return _dg_tex
+	if _dg_obj != GameState.dg_fog or _dg_zone != key or _dg_ver != int(z.version) or _dg_tex == null:
+		var img := Image.create(_grid_w, _grid_h, false, Image.FORMAT_RGBA8)
+		for y in _grid_h:
+			for x in _grid_w:
+				img.set_pixel(x, y, Color(0, 0, 0, 0) if z.is_seen(x, y) else C_FOG)
+		_dg_tex = ImageTexture.create_from_image(img)
+		_dg_obj = GameState.dg_fog
+		_dg_zone = key
+		_dg_ver = int(z.version)
+	return _dg_tex
+
 static func _dim(c: Color) -> Color:
 	return Color(c.r, c.g, c.b, C_DIM)
 
@@ -459,6 +522,10 @@ func paint(ci: CanvasItem) -> void:
 	for poi in _pois:
 		if _zone == "worldmap" and not _fog_known(poi["t"]):
 			continue
+		# t50 (30.11): в закрытых зонах блип зажигается только после первого
+		# наблюдения (клетка посещена) — туман не подглядывает сундуки/порты
+		if not _dg_known(poi["t"]):
+			continue
 		_blip(ci, poi["t"], poi["c"], poi["s"], Vector2(ox, oy))
 	# мобы: группа "enemy" (мёртвый снят с группы — исчезает с радара сам)
 	var tree := get_tree()
@@ -467,16 +534,24 @@ func paint(ci: CanvasItem) -> void:
 			if not (e is Node2D) or not is_instance_valid(e):
 				continue
 			var t := _tile_of((e as Node2D).global_position, base, ts)
+			# t50: моб в нехоженой клетке радару не известен
+			if not _dg_known(t):
+				continue
 			if e.is_in_group("boss"):
 				_blip(ci, t, C_BOSS, 4, Vector2(ox, oy))
 			else:
 				_blip(ci, t, C_MOB, 2, Vector2(ox, oy))
 	# t7 «Туман открытия»: вуаль поверх тайлов/блипов/мобов (клетка героя
-	# всегда открыта — герой под туман не попадает).
+	# всегда открыта — герой под туман не попадает). t50: та же вуаль памяти
+	# для закрытых зон (cave/ashen/mini_*).
 	if _zone == "worldmap":
 		var ftex := _ensure_fog_tex()
 		if ftex != null:
 			ci.draw_texture_rect(ftex, Rect2(ox, oy, _grid_w * TILE_SCALE, _grid_h * TILE_SCALE), false)
+	else:
+		var dftex := _ensure_dg_tex()
+		if dftex != null:
+			ci.draw_texture_rect(dftex, Rect2(ox, oy, _grid_w * TILE_SCALE, _grid_h * TILE_SCALE), false)
 	# герой — белая точка с лучами
 	var pl: Node2D = world.player
 	if pl != null and is_instance_valid(pl):

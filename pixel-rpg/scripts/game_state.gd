@@ -5,6 +5,9 @@ const Classes := preload("res://scripts/classes_data.gd")
 # t7 «Туман открытия» (25.11): модель discovered-поля карты мира; preload без
 # class_name — паттерн OW/ClickMove (headless-устойчивость к stale cache).
 const FogWar := preload("res://scripts/fog_of_war.gd")
+# t50 «Туман войны в закрытых пространствах» (30.11, вердикт пользователя):
+# модель памяти посещённого пещеры/Пепелища/мини-ходов (родственник FogWar).
+const DungeonFog := preload("res://scripts/dungeon_fog.gd")
 
 signal stats_changed
 signal quest_changed
@@ -591,6 +594,10 @@ func to_dict() -> Dictionary:
 		# t35 I2 «Ритм в пути»: часы дня + тумблер событий — аддитивно к v4.
 		"day_t": day_t,
 		"enroute_events": enroute_events,
+		# t50 (30.11) «Туман войны в закрытых пространствах»: память посещённого
+		# пещеры/Пепелища/мини-ходов + тумблер — аддитивно к v5.
+		"dg_fog": dg_fog.to_dict(),
+		"fog_dungeons": fog_dungeons,
 	}
 
 func from_dict(d: Dictionary) -> void:
@@ -802,6 +809,15 @@ func from_dict(d: Dictionary) -> void:
 	# t35 I2: часы дня (легаси = 0, день) и тумблер событий (легаси = ВКЛ).
 	day_t = maxf(0.0, float(_num(d.get("day_t", 0), 0)))
 	enroute_events = _flag(d.get("enroute_events", true), true)
+	# t50 (30.11): туман закрытых зон. Ключа нет (легаси) => память чистая,
+	# а dg_fog_legacy_open = true: мир при первом входе откроет ТЕКУЩУЮ зону
+	# полностью (честный дефолт тикета — пройденное не отнимается). Тумблер
+	# легаси = ВКЛ (дефолт вердикта, паттерн bold_fx/enroute_events).
+	dg_fog = DungeonFog.new()
+	dg_fog_legacy_open = not d.has("dg_fog")
+	if dg_fog.from_dict(d.get("dg_fog", {})):
+		dg_fog_legacy_open = false
+	fog_dungeons = _flag(d.get("fog_dungeons", true), true)
 	recalc_max_hp()  # класс + уровни + амулет — канон поверх сохранённого max_hp
 	recalc_max_mana()
 	# hp: из сейва (клампы под потолок класса); нет/битое — ПОЛНЫЙ максимум класса,
@@ -881,6 +897,11 @@ func load_game() -> bool:
 	if run_seed < 0:
 		run_seed = randi()
 		save_game()
+	# t50 (30.11): сид-гейт памяти закрытых зон — память живёт ровно на свой
+	# забег; чужой/посторонний сид => чистая память (карты прежнего мира не
+	# просочатся на новые карты).
+	if dg_fog.seed_bound != run_seed:
+		dg_fog.clear_all()
 	return true
 
 # --- NG+ «Круги Пепла» (RETENTION_NG_PLUS §1): ОДНА точка истины формул ---
@@ -899,6 +920,15 @@ var run_seed := -1
 ## только общий вайп круга (_wipe_circle), легаси-сейв без ключа = туман с нуля
 ## (первая clearing засевается при входе на карту, остальное — исследование).
 var wm_fog = FogWar.new()
+## t50 (30.11): память закрытых зон (пещера/Пепелище/mini_<биом> — все этажи
+## общей решётки хода). Персист — аддитивный ключ сейва "dg_fog"; вайп круга
+## стирает (как wm_fog). Настройка «Туман в подземельях» — fog_dungeons
+## (легаси-сейв без ключа = ВКЛ, по образцу enroute_events).
+var dg_fog = DungeonFog.new()
+var fog_dungeons := true
+## t50: флаг «сейв пришёл без ключа dg_fog» — при первом входе в закрытую
+## зону мир откроет её полностью (легаси-дефолт тикета), затем снимается.
+var dg_fog_legacy_open := false
 
 ## Текущий круг (обычная игра — 0). Сейвы без ng.* читаются как 0 (§5 риск-правило:
 ## только flags.get с дефолтом, никаких прямых обращений к ключу).
@@ -1016,6 +1046,10 @@ func _wipe_circle() -> void:
 	# t7 «Туман открытия» (25.11): новый круг — новая карта (сид выше) и новый
 	# туман: discovered-поле с нуля, clearing у арки мир засеет при входе.
 	wm_fog = FogWar.new()
+	# t50 (30.11): новый круг — новая память закрытых зон (те же сиды карт,
+	# но «в забеге стёрто»); легаси-открытие не применяется (не легаси).
+	dg_fog = DungeonFog.new()
+	dg_fog_legacy_open = false
 	# --- что сбрасывается (инверсия таблицы переноса §1.2) ---
 	# «Травы для старейшины» — однократный на жизнь сейва (задача «Квесты:
 	# однократность + маркеры»): сдача помечена вечно в meta.q_elder_done

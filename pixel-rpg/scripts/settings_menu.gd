@@ -101,6 +101,7 @@ var mm_row: HBoxContainer      # строка тумблера миникарт�
 var bf_row: HBoxContainer      # t23: строка «Смелые эффекты» (ядро, виден всегда)
 var bf_btn: Button
 var i2ev_btn: Button           # t35 I2: «События в пути» (второй в bf_row, мерка c37)
+var fog_btn: Button            # t50 (30.11): «Туман в подземельях» (третий в bf_row)
 var mm_btn: Button
 var _mm_api                    # Minimap: GDScript со статиками (паттерн _cm_api)
 var sv_export: LineEdit        # «Сейв»: readonly-строка экспорта (выделение+копия)
@@ -134,6 +135,7 @@ func open() -> void:
 	_refresh_minimap()           # фича могла «прилететь» между открытиями — перепроверка
 	_refresh_bold_fx()           # t23: тумблер ядра — синхронизация с сейвом/флагом
 	_refresh_enroute()           # t35 I2: «События в пути» — та же синхронизация
+	_refresh_dgfog()             # t50 (30.11): «Туман в подземельях»
 	# t29 B-07 (реестр t28): open/close теперь АТОМАРНЫ по владению — lock ставится
 	# ДО показа панели и с пометкой «он наш», close() снимает ровно свой lock.
 	# Двойное Esc в один кадр (открыться-и-закрыться) не может оставить висячий
@@ -397,6 +399,19 @@ func _build() -> void:
 	i2ev_btn.tooltip_text = "Ночные патрули на дорогах и ответка на шум убийств. Выкл — дороги спокойны."
 	i2ev_btn.toggled.connect(_on_i2ev_toggled)
 	bf_row.add_child(i2ev_btn)
+
+	# t50 (30.11, вердикт пользователя «туман войны в закрытых пространствах»):
+	# «Туман в подземельях» — третьим BUTTON'ом в ту же bf_row (мерка c37 —
+	# высота панели не растёт). Дефолт ВКЛ; OFF = вуаль не надевается вовсе
+	# (прежнее поведение, путь слабых машин и QA).
+	fog_btn = Button.new()
+	fog_btn.toggle_mode = true
+	fog_btn.focus_mode = Control.FOCUS_NONE
+	fog_btn.add_theme_font_size_override("font_size", 8)
+	fog_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	fog_btn.tooltip_text = "Пещера, Пепелище и ходы: за обзором героя карта скрыта до исследования. Выкл — вся зона видна сразу."
+	fog_btn.toggled.connect(_on_fog_toggled)
+	bf_row.add_child(fog_btn)
 
 	# --- «Управление»: двухколоночная шпаргалка (действие | клавиша) ---
 	# Не в общий список, а в ПРАВУЮ колонку (перестановка в конце _build):
@@ -754,6 +769,25 @@ func _on_i2ev_toggled(on: bool) -> void:
 	GameAudio.sfx("ui_click")
 	_i2ev_refresh_text(on)
 	GameState.enroute_events = on
+
+# --- t50 «Туман в подземельях» (30.11): состояние в GameState.fog_dungeons ---
+
+func _refresh_dgfog() -> void:
+	fog_btn.set_pressed_no_signal(GameState.fog_dungeons)
+	_fog_refresh_text(GameState.fog_dungeons)
+
+func _fog_refresh_text(on: bool) -> void:
+	fog_btn.text = "Туман в подземельях — %s" % ("вкл" if on else "выкл")
+
+func _on_fog_toggled(on: bool) -> void:
+	GameAudio.sfx("ui_click")
+	_fog_refresh_text(on)
+	GameState.fog_dungeons = on
+	# мир применим сразу (active-зону перекинуть без выхода; паттерн этой
+	# панели — get_parent() = world, см. do_quickload ниже)
+	var w = get_parent()
+	if w != null and w.has_method("on_dg_setting_changed"):
+		w.on_dg_setting_changed()
 
 # --- «Сейв»: экспорт/импорт строкового бэкапа (вся логика — в SaveVault) ---
 

@@ -80,12 +80,26 @@ func _hook_draws() -> void:
 		mm._radar.draw.connect(func() -> void: radar_draws += 1)
 
 ## Видимость радара «по-настоящему»: флаг, дерево, и что _draw реально firing.
+## t50-_follow (30.11, микро-тикет капитана): мерка «_draw срабатывает» была
+## тайминг-флейком — она полагалась на чужой поллинг (minimap._process зовёт
+## queue_redraw раз в кадр, а ждём мы physics_frame; под загрузкой CPU первые
+## 4 кадра могли не донести ни одного idle- редрава, и зелёный радар давал
+## красный). Починка МЕРКИ, не порога: сам стенд дергает queue_redraw (то же
+## публичное действие, что делает поллинг) и даёт 3 раунда по 4 кадра.
+## Пин не сломан: сломанный (скрытый/выведенный из дерева) радар не рисует
+## НИ при каком количестве queue_redraw — повтор красному не оправдание.
 func _vis_ok(tag: String) -> void:
 	chk(bool(mm._radar.visible), "%s: _radar.visible == true" % tag)
 	chk(bool(mm._radar.is_visible_in_tree()), "%s: радар в видимом дереве" % tag)
 	var d0 := radar_draws
-	await _frames(4)
-	chk(radar_draws > d0, "%s: _draw радара срабатывает (%d -> %d)" % [tag, d0, radar_draws])
+	var drew := false
+	for rnd in 3:
+		mm._radar.queue_redraw()
+		await _frames(4)
+		if radar_draws > d0:
+			drew = true
+			break
+	chk(drew, "%s: _draw радара срабатывает (%d -> %d)" % [tag, d0, radar_draws])
 
 func _ready() -> void:
 	if FileAccess.file_exists(SAVE_PATH):

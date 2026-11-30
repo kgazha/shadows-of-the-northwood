@@ -13,6 +13,7 @@
     { "name": "qa_q3_today", "desc": "Achv/daily/Ash/Altar: сегодняшний daily.stamp (seed today)", "run": ["qa_q2_seed_today.tscn", "qa_q3_main.tscn"], "parse": { "mode": "pf", "re": "SUMMARY \\| mode=today \\| PASS=(\\d+) FAIL=(\\d+)" } },
     { "name": "qa_z1", "desc": "Зона-2 Пепелище: карта/зона/волны/мобы", "run": ["qa_z1.tscn"], "parse": { "mode": "xy", "re": "QA_Z1 (\\d+)/(\\d+)" } },
     { "name": "qa_mm", "desc": "Миникарта: покрытие/кадры/зоны", "run": ["qa_mm.tscn"], "parse": { "mode": "xy", "re": "QA_MM (\\d+)/(\\d+)" } },
+    { "name": "qa_mf", "desc": "t50 туман войны в закрытых пространствах: маска мира (диск/LOS/числа 0.72/0.82/0.97), одна память на этажи хода, миникарта, сейв-раундтрип+сид-гейт, легаси-дефолт, OFF==прежнее, вайп круга", "run": ["qa_mf.tscn"], "parse": { "mode": "xy", "re": "QA_MF (\\d+)/(\\d+)" } },
     { "name": "qa_bt", "desc": "Ребаланс лута: Loot.on_mob_death sim", "run": ["qa_bt.tscn"], "parse": { "mode": "fails", "re": "QA BT: fails=(\\d+)" } },
     { "name": "qa_dn", "desc": "DmgNumbers: стыки хоста/пула/координат", "run": ["qa_dn.tscn"], "parse": { "mode": "pf", "re": "QA DN: checks=(\\d+) fails=(\\d+)" } },
     { "name": "qa_rf", "desc": "Порядок загрузки персистентного состояния в world._ready()", "run": ["qa_rf.tscn"], "parse": { "mode": "multi", "re": "qa_rf s=\\d+ [^0-9]*(\\d+)/(\\d+)" } },

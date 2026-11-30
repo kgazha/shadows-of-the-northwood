@@ -9,6 +9,284 @@ const Nav := preload("res://scripts/nav.gd")
 # t7 «Туман открытия» (вердикт 25.11): модель discovered-поля карты мира +
 # константы радиусов (VIEW_R/ARC_R/PORTAL_R). Слой-вуаль — у самой зоны.
 const FOGW := preload("res://scripts/fog_of_war.gd")
+# t50 (30.11): туман закрытых зон — модель памяти (dungeon_fog.gd).
+const DGF := preload("res://scripts/dungeon_fog.gd")
+## t50 (30.11) «Туман войны в закрытых пространствах» (вердикт пользователя
+## 30.11, режим A капитана): вуаль одной Sprite2D-нодой на зону (1 клетка =
+## 1 px, масштаб 16, z=900 — паттерн wm_fog), перерисовка ТОЛЬКО на смене
+## клетки героя/памяти, в покое — ноль работы (перф-пины не шевелятся).
+## Числа прозрачности — DGF (0.72 был-здесь / 0.82 радиус-без-LOS / 0.97
+## нехоженое); в радиусе с линией взгляда — чисто. Тумблер fog_dungeons=OFF
+## или зона-вне-списка: вуаль не надевается (прежнее поведение посимвольно).
+const FOG_COLORS := [Color(0, 0, 0, 0), Color(0, 0, 0, 0.72), Color(0, 0, 0, 0.82), Color(0, 0, 0, 0.97)]
+const FOG_ROWS_CACHE := 4
+var _dg_spr := {}      # zone_key -> Sprite2D (живёт под контейнером зоны)
+var _dg_img := {}      # zone_key -> Image
+var _dg_tex := {}      # zone_key -> ImageTexture
+var _dg_ver := {}      # zone_key -> версия памяти на последней отрисовке
+var _dg_rows := {}     # zone_key -> Array[String] (кэш rows, смена = ребилд)
+var _dg_now := ""      # zone_key активной закрытой зоны ("" — вне)
+
+## Ключ активной закрытой зоны (cave/ashen/mini_<биом>) или "".
+func _dg_key_of(area: String) -> String:
+	if area == "cave" and dungeon_zone != null:
+		return DGF.KEY_CAVE
+	if area == "ashen" and ashen_grid != null:
+		return DGF.KEY_ASHEN
+	if area.begins_with("mini_") and mini_grids.has(area.substr(5)) \
+			and mini_grids[area.substr(5)] != null:
+		return DGF.key_mini(area.substr(5))
+	return ""
+
+## Ключ/сетка/контейнер зоны по active_area (для тика и вживления).
+func _dg_zone_info(key: String) -> Dictionary:
+	match key:
+		DGF.KEY_CAVE:
+			if dungeon_zone != null:
+				return {"rows": dungeon_zone.map_rows, "w": dungeon_zone.map_w,
+						"h": dungeon_zone.map_h, "cont": cave_zone}
+		DGF.KEY_ASHEN:
+			if ashen_grid != null:
+				return {"rows": ashen_grid.map_rows, "w": ashen_grid.map_w,
+						"h": ashen_grid.map_h, "cont": ashen_zone}
+		_:
+			if key.begins_with("mini_"):
+				var b := key.substr(5)
+				if mini_grids.has(b) and mini_grids[b] != null:
+					var mz = mini_grids[b]
+					return {"rows": mz.map_rows, "w": mz.map_w, "h": mz.map_h,
+							"cont": mini_cont.get(b, null)}
+	return {}
+
+## Включен ли туман для zone_key прямо сейчас (тумблер + не легаси-открыта).
+func _dg_active(key: String) -> bool:
+	return key != "" and GameState.fog_dungeons and GameState.dg_fog != null
+
+## Тик (из _process, только когда активна закрытая зона): смена клетки героя
+## -> отметить диск памяти + обновить вуаль. Клетка = локальный тайл зоны.
+func _dungeon_fog_tick() -> void:
+	if player == null:
+		return
+	var key := _dg_key_of(active_area)
+	if key != _dg_now:
+		_dg_now = key
+	if key == "":
+		return
+	if not GameState.fog_dungeons:
+		_hide_dg_veil(key)
+		return
+	var zi := _dg_zone_info(key)
+	if zi.is_empty() or player == null:
+		return
+	var z = GameState.dg_fog.zone(key, int(zi["w"]), int(zi["h"]))
+	# t50: память принадлежит забегу — биндим сид при первом же касании зоны
+	GameState.dg_fog.seed_bound = GameState.run_seed
+	# легаси-сейв без ключа: при первом входе зона полностью открыта (вердикт
+	# п.3 «легаси = полностью открытая ТЕКУЩАЯ зона»); флаги других зон не
+	# марает (зона в аргументе — та, куда герой реально вошёл).
+	if GameState.dg_fog_legacy_open:
+		GameState.dg_fog_legacy_open = false
+		z.open_all()
+		_refresh_dg_veil(key, zi, z)
+		return
+	var c := _world_to_zone_tile(active_area, player.global_position)
+	if c == z.cur:
+		_refresh_dg_veil(key, zi, z)
+		return
+	z.cur = c
+	# порядок: сначала build кэша opaque (нужен диску), потом mark, потом вуаль
+	_ensure_dg_img(key, zi)
+	_mark_dg_seen(key, zi, z, c)
+	_refresh_dg_veil(key, zi, z)
+
+## Клетка героя в локальных координатах зоны (тот же обратный ход, что у
+## tile_to_world: +0.5T и +2px; база — offset зоны).
+func _world_to_zone_tile(area: String, p: Vector2) -> Vector2i:
+	var oy := 0.0
+	if area == "cave":
+		oy = float(CAVE_OFFSET.y)
+	elif area == "ashen":
+		oy = float(ASHEN_OFFSET.y)
+	elif area.begins_with("mini_"):
+		oy = float(MD.mini_y(area.substr(5)))
+	return Vector2i(int(floor(p.x / float(TILE))), int(floor((p.y - oy - 2.0) / float(TILE))))
+
+## Диск памяти «был здесь» (Chebyshev VIEW_R) — только в память, «видно
+## сейчас» в память не пишется (режим A: clear-view пересчитывается на лету).
+## Стены (opaque) памятью НЕ помечаются: их «наблюдение» — не посещение,
+## и на миникарте они останутся стенами при любом тайле (глухие разделители
+## этажей мини — тоже стены, диск лестницы их не марает).
+func _mark_dg_seen(_key: String, zi: Dictionary, z, c: Vector2i) -> void:
+	var opaque: PackedByteArray = _dg_rows.get(_key + "|opaque", PackedByteArray())
+	var w := int(zi["w"])
+	if opaque.size() != w * int(zi["h"]) \
+			or (_dg_rows.get(_key, []) as Array).size() != (zi["rows"] as Array).size():
+		# первый тик на зоне (или карта перестроена): opaque-кэш ещё не
+		# собран refresh-ем — строим сразу, иначе диск мажет стены и
+		# глухие разделители этажей
+		opaque = _dg_opaque_mask(_key, zi["rows"], w, int(zi["h"]))
+		_dg_rows[_key + "|opaque"] = opaque
+		_dg_rows[_key] = (zi["rows"] as Array).duplicate()
+	var r := DGF.VIEW_R
+	for y in range(maxi(0, c.y - r), mini(int(zi["h"]), c.y + r + 1)):
+		for x in range(maxi(0, c.x - r), mini(w, c.x + r + 1)):
+			if opaque.size() == w * int(zi["h"]) and opaque[y * w + x] != 0:
+				continue
+			z.mark(x, y)
+
+## Создание/кэш вуализображения зоны (общий для mark-порядка и refresh).
+func _ensure_dg_img(key: String, zi: Dictionary) -> void:
+	if _dg_img.has(key):
+		return
+	var img := Image.create(int(zi["w"]), int(zi["h"]), false, Image.FORMAT_RGBA8)
+	_dg_img[key] = img
+	var tex := ImageTexture.create_from_image(img)
+	tex.resource_name = "DgFogV1-" + key
+	_dg_tex[key] = tex
+	var spr := Sprite2D.new()
+	spr.name = "DgFogV1"
+	spr.texture = tex
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spr.scale = Vector2(float(TILE), float(TILE))
+	spr.position = Vector2(float(zi["w"]) * TILE / 2.0, float(zi["h"]) * TILE / 2.0)
+	spr.z_as_relative = false
+	spr.z_index = 900
+	spr.visible = false
+	(zi["cont"] as Node).add_child(spr)
+	_dg_spr[key] = spr
+	_dg_rows[key] = Array()
+	_dg_ver[key] = -1
+
+## Перерисовка клеточной вуали зоны (w*h пикселей — микросекунды) и push в
+## живую текстуру. Дёшево: rows кэшируются строкой-подписью; в покое (клетка
+## и версия памяти не менялись) — только сверка, ноль set_pixel.
+func _refresh_dg_veil(key: String, zi: Dictionary, z) -> void:
+	# ребилд при смене геометрии зоны (перестройка карты/размер): изображение
+	# фиксировано по w×h — старый холст чужого размера выбрасываем целиком
+	if _dg_img.has(key) and ((_dg_img[key] as Image).get_width() != int(zi["w"])
+			or (_dg_img[key] as Image).get_height() != int(zi["h"])):
+		if is_instance_valid(_dg_spr.get(key, null)):
+			(_dg_spr[key] as Sprite2D).queue_free()
+		_dg_img.erase(key)
+		_dg_tex.erase(key)
+		_dg_spr.erase(key)
+		_dg_rows.erase(key)
+	_ensure_dg_img(key, zi)
+	var spr2: Sprite2D = _dg_spr[key]
+	var rows: Array = zi["rows"]
+	# ребилд кэша rows/OPAQUE при смене строк (стены статичны — редкость)
+	if (_dg_rows[key] as Array).size() != rows.size() \
+			or (_dg_rows[key] as Array) != rows:
+		_dg_rows[key] = rows.duplicate()
+		_dg_rows[key + "|opaque"] = _dg_opaque_mask(key, rows, int(zi["w"]), int(zi["h"]))
+	var img: Image = _dg_img[key]
+	var opaque: PackedByteArray = _dg_rows[key + "|opaque"]
+	var c: Vector2i = z.cur
+	var w := int(zi["w"])
+	var h := int(zi["h"])
+	# Дёшево: LOS (Bresenham) считаем ТОЛЬКО для квадрата 2r+1 вокруг героя
+	# (≤441 клетки в худшем); всё остальное — два прохода по памяти:
+	# нехоженое (0.97) -> посещённое (прозрачное «был здесь»). Стену памяти
+	# не отмечаем: opaque-клетки останяются тёмными навсегда (стена видна,
+	# когда герой рядом с LOS, но на карте она стеной и была).
+	img.fill(FOG_COLORS[3])
+	for y in h:
+		var row_seen := y * w
+		for x in w:
+			if opaque[row_seen + x] == 0 and z.is_seen(x, y):
+				img.set_pixel(x, y, FOG_COLORS[1])
+	var r := DGF.VIEW_R
+	for y in range(maxi(0, c.y - r), mini(h, c.y + r + 1)):
+		var row := y * w
+		for x in range(maxi(0, c.x - r), mini(w, c.x + r + 1)):
+			if x == c.x and y == c.y:
+				img.set_pixel(x, y, FOG_COLORS[0])
+				continue
+			# в радиусе: LOS чисто; за стеной без LOS — 0.82 (подглядывания
+			# нет); opaque-клетку с LOS тоже «чисто» — стена видна вблизи
+			if opaque[row + x] == 0 and not _dg_los(c, opaque, w, h, x, y):
+				img.set_pixel(x, y, FOG_COLORS[2])
+			else:
+				img.set_pixel(x, y, FOG_COLORS[0])
+	(_dg_tex[key] as ImageTexture).update(img)
+	spr2.visible = true
+
+## Линия взгляда по клеткам (Bresenham FogWar): стены — opaque-битовка зоны.
+func _dg_los(c: Vector2i, opaque: PackedByteArray, w: int, h: int, x: int, y: int) -> bool:
+	var solid := func(sx: int, sy: int) -> bool:
+		if sx < 0 or sy < 0 or sx >= w or sy >= h:
+			return true
+		return opaque[sy * w + sx] != 0
+	return FOGW.line_of_sight(c.x, c.y, x, y, solid)
+
+## t50 (30.11): память зоны принадлежит КОНКРЕТНОЙ геометрии карты. При
+## постройке зоны сверяем размер сохранённой битовки с фактической решёткой;
+## не совпала (перестройка/пересол) — выбрасываем: чужая раскладка не имеет
+## права рисовать «пройденное» на новой карте (и легаси-ветка откроет её
+## честно, как новую зону).
+func _dg_sync_zone(key: String, w: int, h: int) -> void:
+	if GameState.dg_fog == null:
+		return
+	if GameState.dg_fog.zones.has(key):
+		var z = GameState.dg_fog.zones[key]
+		if int(z.w) != w or int(z.h) != h:
+			GameState.dg_fog.zones.erase(key)
+	# изображение прошлой геометрии тоже не переживёт перестройку
+	if _dg_img.has(key) and ((_dg_img[key] as Image).get_width() != w
+			or (_dg_img[key] as Image).get_height() != h):
+		if is_instance_valid(_dg_spr.get(key, null)):
+			(_dg_spr[key] as Sprite2D).free()
+		_dg_img.erase(key)
+		_dg_tex.erase(key)
+		_dg_spr.erase(key)
+		_dg_rows.erase(key)
+
+## Битовка непрозрачных клеток зоны: стена для тумана = НЕ проходимый символ
+## решётки (туман не видит дверей-состояний: walkable двери меняются флагами,
+## а «стена» тумана статична — берём решёточный символ, а не walkable).
+func _dg_opaque_mask(key: String, rows: Array, w: int, h: int) -> PackedByteArray:
+	var solid_chars := _dg_solid_chars(key)
+	var m := PackedByteArray()
+	m.resize(w * h)
+	for y in mini(h, rows.size()):
+		# ВАЖНО (qa_mf, 30.11): row[x] для String в GDScript — это КОД СИМВОЛА
+		# (int), а ключи множества — строки: has(int) давало бы ложные попадания.
+		# Окно брём String.substr(x, 1).
+		var row := String(rows[y])
+		for x in mini(w, row.length()):
+			if solid_chars.has(row.substr(x, 1)):
+				m[y * w + x] = 1
+	return m
+
+## Множество стеновых символов решёток — КАНОНИЧЕСКИЕ блокировщики зон
+## (CHAR_TO_TILE/BLOCKING соответствующих *.gd): пещера — '#' скала, 'L'
+## валун, 'P' сталагнат, 'R' сталагмит, 'A' алтарь-камень, 'C' нарост, 'V'
+## лоза (индексы BLOCKING [2,3,6,7,10,11,15]; 'S' осколки, 'B' гриб, 'M'
+## мох-кочка — ПРОХОДИМЫ, стенами тумана не являются), Пепелище — 'T' дерево
+## / 'K' пень / '#' бревно (BLOCKING [4,5,6]), мини — '#' скала (глухие
+## разделители этажей — те же '#'). Двери/сундуки/порталы — не стены тумана.
+func _dg_solid_chars(key: String) -> Dictionary:
+	match key:
+		DGF.KEY_CAVE:
+			return {"#": 1, "L": 1, "P": 1, "R": 1, "A": 1, "C": 1, "V": 1}
+		DGF.KEY_ASHEN:
+			return {"T": 1, "K": 1, "#": 1}
+		_:
+			return {"#": 1}
+
+## Вуаль с зоны снять (тумблер OFF / выход из зоны).
+func _hide_dg_veil(key: String) -> void:
+	if _dg_spr.has(key) and is_instance_valid(_dg_spr[key]):
+		(_dg_spr[key] as Sprite2D).visible = false
+
+## Смена тумблера из меню настроек:active-зону — перекинуть сразу.
+func on_dg_setting_changed() -> void:
+	if _dg_now != "":
+		if not GameState.fog_dungeons:
+			_hide_dg_veil(_dg_now)
+		else:
+			_dg_now = ""  # форс полного прохода тика
+
 ## TILE-12 DISPOSITION (реестр diag-w4/audit.md §2; решение капитана по t3, 25.11):
 ## деревенский валун «r» рисует тайл 12, он же в списке блокирующих. Решение —
 ## «все три оставить с датированным комментарием»: A (это место) — определения
@@ -914,6 +1192,7 @@ func _build_cave() -> void:
 	# битый/пустой dict dungeon_zone сам откатывает на эталон map_cave.json.
 	dz.setup(self, cave_map)
 	dungeon_zone = dz
+	_dg_sync_zone(DGF.KEY_CAVE, dz.map_w, dz.map_h)  # t50: память по геометрии
 	_spawn_cave_embers()
 	_apply_cave_shapes(dz)
 	# сундук открывают и в этой сессии: try_interact эмитит stats_changed — снимаем
@@ -1079,6 +1358,7 @@ func _build_ashen() -> void:
 	ashen_zone.add_child(az)
 	az.setup(self, ashen_map)
 	ashen_grid = az
+	_dg_sync_zone(DGF.KEY_ASHEN, az.map_w, az.map_h)  # t50: память по геометрии
 	ashen_zone.visible = false
 	ashen_zone.process_mode = Node.PROCESS_MODE_DISABLED
 
@@ -1244,6 +1524,8 @@ func _ensure_mini(b: String) -> bool:
 		mini_grids[b] = null
 		return false
 	mini_grids[b] = mz
+	# t50: память хода — по фактической геометрии решётки всех этажей
+	_dg_sync_zone(DGF.key_mini(b), mz.map_w, mz.map_h)
 	cont.visible = false
 	cont.process_mode = Node.PROCESS_MODE_DISABLED
 	return true
@@ -1397,6 +1679,7 @@ func _process(delta: float) -> void:
 	_check_witch_done()
 	_update_cursor()
 	_fog_tick()
+	_dungeon_fog_tick()  # t50 (30.11): туман закрытых зон (cave/ashen/mini_*)
 
 ## t7 «Туман открытия» (25.11): ходьба по карте мира открывает клетки в квадрате
 ## VIEW_R по Чебышёву — СТОЛЬКО видит герой. Только знание: движение/коллайдеры
@@ -1957,6 +2240,17 @@ func apply_area(area: String, teleport: bool = true) -> void:
 	# I3 «Доска охот» (t36, 26.11): заход в зону охоты — пересадка именной
 	# цели (детерминированно, той же клеткой; в сейв моб не пишется).
 	BTY.ensure_target(self)
+	# t50 (30.11): при выходе из закрытой зоны снять её вуаль (в чужом
+	# контейнере она и так не рисуется, но флаг visible остался бы — чисто
+	# и для QA-щупов), при входе — форсить полный проход туман-тика.
+	if prev == "cave":
+		_hide_dg_veil(DGF.KEY_CAVE)
+	elif prev == "ashen":
+		_hide_dg_veil(DGF.KEY_ASHEN)
+	elif prev.begins_with("mini_"):
+		_hide_dg_veil(DGF.key_mini(prev.substr(5)))
+	if area == "cave" or area == "ashen" or area.begins_with("mini_"):
+		_dg_now = ""  # форс: отметить диск памяти на клетке входа
 
 func _set_cam_limits(area: String) -> void:
 	if area == "cave" and dungeon_zone != null:
