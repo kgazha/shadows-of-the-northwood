@@ -1,0 +1,22 @@
+﻿QA battery @ C:\Users\gazhakv\Documents\deepseek-harness\default-workspace
+godot: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\godot\Godot_v4.7.2-stable_win64_console.exe
+stage: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\appdata_qa\stage\pixel-rpg
+[lock] снят труп-лок прежнего прогона: {"pid":24352,"stage":"C:\\Users\\gazhakv\\Documents\\deepseek-harness\\default-workspace\\tools\\appdata_qa\\stage","args":["--stage=robocopy"],"at":"2026-11-30
+[import] godot --headless --import ... exit=0, импортированных ресурсов в кэше: 65
+[run ] qa_tal        ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_tal_1.log
+[run ] qa_ui         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ui_1.log
+[run ] qa_cf         ... 24/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_cf_1.log
+[run ] qa_run        ... 83/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_run_1.log
+[run ] qa_mb         ... 128/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_mb_1.log
+[run ] qa_inv        ... 73/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_inv_1.log
+
+STAND         PASS  FAIL  EXIT    VERDICT        DESC
+qa_tal           -     0  0       GREEN          Древо талантов: реестр/очки/спенд/хуки числами/сейв/NG+-вайп
+qa_ui            -     0  0       GREEN          UI: скилл-панель вне диалога/модалок, иконки талантов 12, треки полос SHRINK_BEGIN
+qa_cf           24     0  0       GREEN          Костры: один на мир, отдых/целительный отдых, ачивка-счётчик, квест q_campfires за круг
+qa_run          83     0  0       GREEN          Смерть (t38 I5, 27.11 — мягкая): цена −20% floor, неприкосновенность экипа/сумки/класса, воскресение в деревне, счётчики/вехи 5/15, раундтрип; вайп-наследие проверено на отказном входе и арке
+qa_mb          128     0  0       GREEN          Мета-прогресс смерти: rs-статистика, доска пепла 4×3 (цены 2/5/9), ретеншн 100% заработанного (t70), благословение волхвы, экран мягкой смерти («Потеряно N серебра», 27.11)
+qa_inv          73     0  0       GREEN          g20a инвентарь (поставка А): I/ESC открытие-закрытие с freeze движения, живые скиллы/Q под окном, пустой инвентарь=пустые слоты, стопка 99, шкура/жила всегдашний дроп, крафт N/M, хотбар-зеркало, сейв v4 inv + миграция v3 без потерь + g19-токены, гейты окон и смерть
+
+TOTAL: 6 green / 0 red | checks: 308 pass / 0 fail | 27s
+BATTERY VERDICT: GO

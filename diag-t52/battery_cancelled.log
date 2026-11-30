@@ -1,0 +1,59 @@
+﻿QA battery @ C:\Users\gazhakv\Documents\deepseek-harness\default-workspace
+godot: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\godot\Godot_v4.7.2-stable_win64_console.exe
+stage: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\appdata_qa\stage\pixel-rpg
+[import] godot --headless --import ... exit=0, импортированных ресурсов в кэше: 65
+[run ] mb_1          ... 35/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_1_1.log
+[run ] mb_3          ... 34/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_3_1.log
+[run ] mb_4          ... 26/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_4_1.log
+[run ] mb_5          ... 4/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_5_1.log
+[run ] mb_6          ... 14/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_6_1.log
+[run ] qa_ng         ... 47/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ng_1.log
+[run ] qa_ng2        ... 22/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ng2_1.log
+[run ] qa_sv         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_sv_1.log
+[run ] qa_achv_tab   ... 30/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_achv_tab_1.log
+[run ] qa_q3_old     ... 65/0 exit=0/0 GREEN  log=tools\appdata_qa\logs\qa_q3_old_2.log
+[run ] qa_q3_today   ... 63/0 exit=0/0 GREEN  log=tools\appdata_qa\logs\qa_q3_today_2.log
+[run ] qa_z1         ... 70/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_z1_1.log
+[run ] qa_mm         ... 78/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_mm_1.log
+[run ] qa_bt         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_bt_1.log
+[run ] qa_dn         ... 70/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_dn_1.log
+[run ] qa_rf         ... 11/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_rf_1.log
+[run ] qa_r1         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_r1_1.log
+[run ] qa_r1r2       ... -/0 exit=0/0 GREEN  log=tools\appdata_qa\logs\qa_r1r2_2.log
+[run ] qa_s1         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s1_1.log
+[run ] qa_s2         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s2_1.log
+[run ] qa_s4         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s4_1.log
+[run ] qa_s5         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s5_1.log
+[run ] qa_s6         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s6_1.log
+[run ] qa_s7         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s7_1.log
+[run ] qa_tal        ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_tal_1.log
+[run ] qa_q5         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_q5_1.log
+[run ] qa_wr         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_wr_1.log
+[run ] qa_ui         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ui_1.log
+[run ] qa_cf         ... 24/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_cf_1.log
+[run ] qa_wr0        ... 41/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_wr0_1.log
+[run ] qa_el         ... 44/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_el_1.log
+[run ] qa_rt         ... 38/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_rt_1.log
+[run ] qa_bty        ... 25/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_bty_1.log
+[run ] qa_pt         ... 33/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_pt_1.log
+[run ] qa_run        ... 83/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_run_1.log
+[run ] qa_pg         ... 
+[retry] qa_pg: RED → один изолированный повтор
+77/18 exit=1 RED(retry тоже)  log=tools\appdata_qa\logs\qa_pg_retry_1.log
+[run ] qa_vlg        ... 141/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_vlg_1.log
+[run ] qa_lp         ... 455/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_lp_1.log
+[run ] qa_gb         ... 44/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_gb_1.log
+[run ] qa_mb         ... 128/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_mb_1.log
+[run ] qa_ib         ... 99/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ib_1.log
+[run ] qa_snd        ... 153/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_snd_1.log
+[run ] qa_dr         ... 18/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_dr_1.log
+[run ] qa_cam        ... 56/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_cam_1.log
+[run ] qa_inv        ... 73/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_inv_1.log
+[run ] qa_gear       ... 245/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_gear_1.log
+[run ] qa_world      ... 
+[retry] qa_world: RED → один изолированный повтор
+159/7 exit=1 RED(retry тоже)  log=tools\appdata_qa\logs\qa_world_retry_1.log
+[run ] perf_world    ... 2/0 exit=0 GREEN  log=tools\appdata_qa\logs\perf_world_1.log
+[run ] qa_wreg       ... 49/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_wreg_1.log
+[run ] qa_c1         ... 
+[retry] qa_c1: RED → один изолированный повтор

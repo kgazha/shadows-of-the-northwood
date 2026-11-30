@@ -24,8 +24,11 @@ signal ng_plus_started
 const COMBAT_HOLD := 6.0        # сколько секунд считаем «в бою» после контакта
 # HP_REGEN_EVERY переехал в hp_regen_interval(): базовые 4.0 с теперь левый
 # край таблицы таланта «Глубокое дыхание» (CONTRACT_TALENTS §3).
-const MANA_REGEN_EVERY := 2.0   # +2 маны каждые 2 с вне боя
-const MANA_REGEN_STEP := 2
+const MANA_REGEN_EVERY := 2.0   # тик маны каждые 2 с; шаг зависит от боя (t52)
+# t52 (30.11, вердикт пользователя): мана теперь течёт и в бою, но медленнее.
+# Было: +2 за тик и только в тишине, в бою — ноль. Стало: в тишине +3, в бою +2.
+const MANA_REGEN_STEP := 3
+const MANA_REGEN_STEP_COMBAT := 2
 
 # --- привалы и алхимия (дефицит: дроп редкий, костёр одноразовый) ---
 ## g20a (вердикт 17.11 ~10:00, INVENTORY.md): «рюкзак-карман» стал инвентарём —
@@ -193,9 +196,13 @@ func hp_regen_interval() -> float:
 
 func _process(delta: float) -> void:
 	combat_t = maxf(0.0, combat_t - delta)
-	if combat_t > 0.0 or hp <= 0:
-		return  # в бою реген нет — только в тишине
-	if hp < max_hp:
+	if hp <= 0:
+		return  # мёртвому не течёт ничего
+	# t52 (30.11): раньше эта строка возвращала из всей функции, поэтому в бою
+	# стояла не только HP-реген, но и мана. Теперь «в бою» гасит только HP-реген:
+	# мана капает и в бою, но меньшим шагом (MANA_REGEN_STEP_COMBAT).
+	var in_combat := combat_t > 0.0
+	if not in_combat and hp < max_hp:
 		_hp_regen_t += delta
 		if _hp_regen_t >= hp_regen_interval():
 			_hp_regen_t = 0.0
@@ -208,7 +215,8 @@ func _process(delta: float) -> void:
 		_mana_regen_t += delta
 		if _mana_regen_t >= MANA_REGEN_EVERY:
 			_mana_regen_t = 0.0
-			mana = mini(max_mana, mana + MANA_REGEN_STEP)
+			mana = mini(max_mana,
+					mana + (MANA_REGEN_STEP_COMBAT if in_combat else MANA_REGEN_STEP))
 			stats_changed.emit()
 			regen_mana_tick.emit()
 	else:

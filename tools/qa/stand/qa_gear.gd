@@ -32,10 +32,15 @@ extends Node
 ##     shash-бит-в-бит (источник — tools_art/affix_cases_dump.gd, двойной пин
 ##     FNV) / статы только с надетого / цена x(1+0.5n) / сейв v4-аддитив +
 ##     легаси + адверсариал / дроп-ролл без дублей / сине-фиолетовый кант и
-##     качество в подсказке.
+##     качество в подсказке;
+##  G11 мана мага (t52, 30.11, вердикт пользователя «особо не покастуешь»): пул
+##     40, реген и в бою (+2) и в тишине (+3), steady-state — 15 огненных стрел
+##     за 60 с непрерывного боя без смерти пула, легаси-воин с max_mana=0,
+##     костёр даёт новый потолок, у «Поглощения» канала возврата маны нет.
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 const SAVE := "user://save_morkheim.json"
+const Classes := preload("res://scripts/classes_data.gd")  # t52 (30.11): G11 читает пул и цены
 
 var passes := 0
 var fails := 0
@@ -70,6 +75,7 @@ func _ready() -> void:
 	await _g8_canon()
 	await _g9_world_art()
 	await _g10_affixes()
+	await _g11_mana()  # t52 (30.11): баланс маны мага
 	print("QA GEAR: %d проверок" % (passes + fails))
 	print("QA_GEAR_RESULT %d/%d fails=%s" % [passes, passes + fails, "none" if fails == 0 else "see above"])
 	get_tree().quit(0 if fails == 0 else 1)
@@ -727,13 +733,16 @@ func _g8_canon() -> void:
 			and _toasts.size() == 1 and String(_toasts[0]).contains("носят лучники"),
 			"W: лук магу — отказ с причиной («лук носят лучники»)")
 	GameState.equip_item("weapon", "staff_oak")
-	_check(GearData.equipped_id(GameState, "weapon") == "staff_oak" and GameState.max_mana == 40,
-			"W: маг взял крепкий посох — урон есть, мана 30+10=40 (потолок, не реген)")
+	_check(GearData.equipped_id(GameState, "weapon") == "staff_oak" and GameState.max_mana == 50,
+			"W: маг взял крепкий посох — урон есть, мана 40+10=50 (потолок, не реген; "
+			+ "перепин t52, 30.11: база была 30)")
 	GameState.equip_item("weapon", "staff_rune")
-	_check(GameState.max_mana == 45 and GameState.damage == 3 + 6,
-			"W: рунный посох — мана 45, урон 3+6 (формула читает weapon slot)")
+	_check(GameState.max_mana == 55 and GameState.damage == 3 + 6,
+			"W: рунный посох — мана 55 (база 40 + посох 15; перепин t52, 30.11), "
+			+ "урон 3+6 (формула читает weapon slot)")
 	GameState.equip_item("weapon", "")
-	_check(GameState.max_mana == 30, "W: посох снят — потолок маны вернулся к 30")
+	_check(GameState.max_mana == 40,
+			"W: посох снят — потолок маны вернулся к 40 (перепин t52, 30.11: было 30)")
 	_set_cls("archer")
 	_toasts = []
 	GameState.equip_item("shield", "shield_iron")
@@ -865,7 +874,8 @@ func _g8_canon() -> void:
 	GameState.flush_gear_gate_note()
 	_check(_toasts.is_empty(), "W: повторный флеш молчит (одноразовость)")
 	# маг не потерял потолок маны из-за переполоха: посох из сумки встал бы законно
-	_check(GameState.max_mana == 30, "W: без посоха потолок маны мага честные 30")
+	_check(GameState.max_mana == 40,
+			"W: без посоха потолок маны мага честные 40 (перепин t52, 30.11: было 30)")
 	_write_raw(JSON.stringify({
 		"v": 4, "class_id": "warrior", "level": 2, "seen_intro": true,
 		"gear": {"weapon": "sword", "armor": "", "shield": "shield_raven", "relic": ""},
@@ -1314,4 +1324,194 @@ func _g10_affixes() -> void:
 	_check(String(cell1["btn"].tooltip_text).contains("реликтовая"),
 			"G10: имя называет реликтовую")
 	Inventory.close()
+	_empty_gear()
+
+
+# ---------------- G11 (t52, 30.11): мана мага ----------------
+#
+# Вердикт пользователя (30.11): «у мага мана расходуется слишком быстро и
+# восстанавливается медленно, особо не покастуешь». Цели (капитан, BALANCE dated):
+# пул 30 -> 40; реген и в бою, но слабее (бой +2 / тишина +3 за тик 2 с);
+# steady-state — огненная стрела каждые свои CD 4 с без смерти пула за 60 с
+# непрерывного боя.
+#
+# Часы симуляции — прямой вызов GameState._process(DT): в headless реальное время
+# есть реальное, 60 с игровых кадрами не прогнать, а проверяется именно эта
+# настоящая ветка. Кулдаун снимается той же строкой, что в player._physics_process
+# (player.gd:168), потому что физического шага в симуляции нет. Всё остальное —
+# настоящий код: GameState.try_spend_mana, гейт уровня/кулдауна в
+# player.cast_skill, костёр campfire._finish.
+
+const SIM_DT := 1.0 / 60.0
+const SIM_SECONDS := 60.0
+
+
+func _mana_prep() -> void:
+	_set_cls("mage")
+	_empty_gear()
+	GameState.hp = GameState.max_hp
+	GameState.input_locked = false
+	GameState.level = maxi(1, GameState.level)
+	GameState._mana_regen_t = 0.0
+	GameState.combat_t = 0.0
+	for i: int in player.skill_cd.size():
+		player.skill_cd[i] = 0.0
+
+
+## Прирост маны за `seconds` в бою (combat=true) или в тишине.
+func _mana_gain(seconds: float, combat: bool) -> int:
+	_mana_prep()
+	GameState.mana = 0
+	# round, не int(): int(10.0 / (1/60)) = 599 — теряется последний кадр окна,
+	# и пятый тик регена (2 с) не успевал произойти (первый прогон 30.11).
+	var ticks := int(round(seconds / SIM_DT))
+	for i: int in ticks:
+		if combat:
+			GameState.entered_combat()
+		GameState._process(SIM_DT)
+	return GameState.mana
+
+
+## 60 с непрерывного боя: стреляем огненной стрелой при каждом готовом кулдауне.
+func _mana_combat_sim() -> Dictionary:
+	_mana_prep()
+	GameState.mana = GameState.max_mana
+	var price := int(Classes.skill("firebolt").get("mana", 0))
+	var casts := 0
+	var min_before := 9999
+	var zero_t := -1.0
+	var ticks := int(round(SIM_SECONDS / SIM_DT))  # round — см. заметку в _mana_gain
+	for i: int in ticks:
+		var t := float(i) * SIM_DT
+		GameState.entered_combat()
+		GameState._process(SIM_DT)
+		for k: int in player.skill_cd.size():
+			player.skill_cd[k] = maxf(0.0, float(player.skill_cd[k]) - SIM_DT)
+		if float(player.skill_cd[0]) > 0.0:
+			continue
+		if GameState.mana < price:
+			if zero_t < 0.0:
+				zero_t = t  # «смерть пула»: кулдаун готов, а платить нечем
+			continue
+		if GameState.mana < min_before:
+			min_before = GameState.mana
+		if player.cast_skill(0):
+			casts += 1
+	return {"casts": casts, "min_before": min_before, "zero_t": zero_t,
+			"end": GameState.mana, "price": price, "pool": GameState.max_mana}
+
+
+## Прежняя формула (пул 30, реген в бою нулевой) — арифметика, код уже изменён.
+func _mana_old_formula() -> Dictionary:
+	var mana := 30
+	var casts := 0
+	var zero_t := -1.0
+	for k: int in 15:  # окна выстрелов каждые 4 с: t = 0,4,...,56
+		var t := 4.0 * float(k)
+		if mana < 6:
+			zero_t = t
+			break  # прежний бой регена не знал, дальше только тишина
+		mana -= 6
+		casts += 1
+	return {"casts": casts, "zero_t": zero_t, "end": mana}
+
+
+func _g11_mana() -> void:
+	print("QA GEAR G11: мана мага (t52, 30.11)")
+	# --- константные пины ---
+	_check(int(Classes.class_data("mage").get("mana", 0)) == 40,
+			"G11: базовый пул мага — 40 (было 30)")
+	_check(is_equal_approx(GameState.MANA_REGEN_EVERY, 2.0) \
+			and GameState.MANA_REGEN_STEP == 3 \
+			and GameState.MANA_REGEN_STEP_COMBAT == 2,
+			"G11: константы регена — тик 2 с, тишина +3, бой +2")
+	_check(GameState.MANA_REGEN_STEP_COMBAT < GameState.MANA_REGEN_STEP,
+			"G11: в бою реген строго слабее тишины (не «как вне боя»)")
+	_check(int(Classes.skill("firebolt").get("mana", 0)) == 6 \
+			and int(Classes.skill("frost_nova").get("mana", 0)) == 9 \
+			and int(Classes.skill("siphon").get("mana", 0)) == 7 \
+			and int(Classes.skill("firestorm").get("mana", 0)) == 14 \
+			and is_equal_approx(float(Classes.skill("firebolt").get("cd", 0.0)), 4.0),
+			"G11: цены скиллов и CD стрелы не тронуты (6/9/7/14, CD 4,0 с)")
+
+	# --- главная перемена: в бою мана теперь капает ---
+	# Замечено на прогоне 30.11: тик приходит на 121-м кадре, а не на 120-м —
+	# 1/60 складывается в 1,9999999999999996, и порог 2,0 добирается только
+	# следующим кадром. Это арифметика настоящего _process (у живого игрока та
+	# же), поэтому пин не «10 маны за 10 с», а «за 10 с — по четыре тика и
+	# тишина ровно в 1,5 раза щедрее боя».
+	var gc := _mana_gain(10.0, true)
+	var gp := _mana_gain(10.0, false)
+	print("     реген за 10 с: бой + %d, тишина + %d" % [gc, gp])
+	_check(gc > 0, "G11: в бою мана прибывает (прежняя формула давала ноль)")
+	_check(gc == 8 and gp == 12,
+			"G11: 10 с боя — +8 (4 тика по +2), 10 с тишины — +12 (4 тика по +3)")
+	_check(gc * 3 == gp * 2 and gp > gc,
+			"G11: тишина щедрее боя ровно в 1,5 раза (+3 против +2 за тик)")
+
+	# --- прежний гейт «мёртвому не течёт» сохранён ---
+	_mana_prep()
+	GameState.mana = 5
+	GameState.hp = 0
+	for i: int in 600:
+		GameState.entered_combat()
+		GameState._process(SIM_DT)
+	_check(GameState.mana == 5, "G11: при hp=0 мана стоит (гейт прежнего возврата жив)")
+
+	# --- steady-state: 60 с непрерывного боя, стрела каждые CD ---
+	var sim := _mana_combat_sim()
+	var old := _mana_old_formula()
+	var line := ("     сим %d с боя: выстрелов %d, худший запас перед выстрелом %d, " \
+			+ "конец %d, пул %d") % [int(SIM_SECONDS), sim["casts"], sim["min_before"],
+				sim["end"], sim["pool"]]
+	line += " | прежняя формула: %d выстрелов, пуст на %.0f с" % [old["casts"], old["zero_t"]]
+	print(line)
+	_check(int(sim["casts"]) == 15,
+			"G11: за 60 с боя — ровно 15 выстрелов (каждые CD 4 с); «до» — %d"
+			% int(old["casts"]))
+	_check(float(sim["zero_t"]) < 0.0,
+			"G11: смерти пула за 60 с нет (кулдаун ни разу не был готов впустую)")
+	_check(int(sim["min_before"]) >= 10,
+			"G11: перед каждым выстрелом запас >= 10 (цена 6; теория 12 минус "
+			+ "один тик из-за периода 121 кадр, факт прогона — %d)"
+			% int(sim["min_before"]))
+	_check(int(old["casts"]) == 5 and is_equal_approx(float(old["zero_t"]), 20.0),
+			"G11: «до» — 5 выстрелов и пустой пул к 20 с (арифметика прежней формулы)")
+
+	# --- легаси/сейв: вне мага маны нет, и это никого не ломает ---
+	_set_cls("warrior")
+	_empty_gear()
+	GameState.mana = 0
+	for i: int in 600:
+		GameState.entered_combat()
+		GameState._process(SIM_DT)
+	_check(GameState.max_mana == 0 and GameState.mana == 0,
+			"G11: воин — потолок и запас маны нули, бой их не рождает")
+	_check(GameState.save_game() and GameState.load_game() \
+			and GameState.max_mana == 0 and GameState.mana == 0,
+			"G11: сейв/лоад воина с max_mana=0 roundtrip-ится без потерь")
+	_set_cls("mage")
+	_check(GameState.max_mana == 40,
+			"G11: смена класса пересчитала потолок в новые 40 (не в прежние 30)")
+
+	# --- костёр: канал «энергия полна» обязан давать новый потолок ---
+	_mana_prep()
+	GameState.mana = 3
+	if not world.campfires.is_empty():
+		(world.campfires[0] as Node).call("_finish")
+		_check(GameState.mana == 40,
+				"G11: отдых у костра — «энергия полна» = 40 (костёр не правился)")
+	else:
+		GameState.heal_full()
+		_check(GameState.mana == 40,
+				"G11: полное восполнение = 40 (костров в сцене нет, канал тот же)")
+
+	# --- «Поглощение» ману не возвращает: проверяем, что скрытого канала нет ---
+	# По коду: siphon ставит siphon_t = 5.0 (player.gd:720), попадания снарядов
+	# дают +1 HP (projectile.gd:99-100 GameState.heal(1)). Возврата маны нет,
+	# поэтому баланс через него не двигали — только эта запись и BALANCE.md.
+	_check(not Classes.skill("siphon").has("mana_back") \
+			and not Classes.skill("siphon").has("refund") \
+			and not Classes.skill("siphon").has("mana_return"),
+			"G11: у «Поглощения» нет канала возврата маны (лечит, не поит)")
 	_empty_gear()

@@ -1,0 +1,15 @@
+﻿QA battery @ C:\Users\gazhakv\Documents\deepseek-harness\default-workspace
+godot: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\godot\Godot_v4.7.2-stable_win64_console.exe
+stage: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\appdata_qa\stage\pixel-rpg
+[import] godot --headless --import ... exit=0, импортированных ресурсов в кэше: 65
+[run ] qa_wr         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_wr_1.log
+[run ] qa_ib         ... 99/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ib_1.log
+[run ] qa_dr         ... 18/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_dr_1.log
+
+STAND         PASS  FAIL  EXIT    VERDICT        DESC
+qa_wr            -     0  0       GREEN          Воин: скиллы по цели, «Рывок вепря» (рывок+стан 0.7/0.35), казнь +3 HP
+qa_ib           99     0  0       GREEN          Регрессия t28 UI-фиксов: B-02 смерть с открытой лавкой и прокрутка реальными ЛКМ, B-03 хотбар сквозь диалог, B-04 перенос+листание длинной реплики, B-06 retry экрана итогов, B-07 двойной Esc, B-08/09 кап и гейт «Доски пепла», B-11 стопка тостов, двойной клик по покупке = одна покупка (реальный ввод push_input)
+qa_dr           18     0  0       GREEN          Дран: сдача квеста не открывает лавку (talk + реальный E), повторный E = торговец; стрелы лучника 10x4/40px (было 15x8/91px) прежней палитры, скорость 300/255 (+50%), читаемость полёта
+
+TOTAL: 3 green / 0 red | checks: 117 pass / 0 fail | 25s
+BATTERY VERDICT: GO
