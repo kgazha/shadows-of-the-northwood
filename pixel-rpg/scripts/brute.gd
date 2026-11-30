@@ -386,7 +386,7 @@ func strike_contains(p: Vector2) -> bool:
 	return Geometry2D.is_point_in_polygon(v, telegraph_points())
 
 func _begin_windup() -> void:
-	Sfx.play("grom_windup")  # t31: нарастающий гул замахa ровно на WINDUP_TIME — телеграф слышно
+	Sfx.play("grom_windup")  # t31: нарастающий гул замаха ровно на WINDUP_TIME — телеграф слышно
 	windup_t = WINDUP_TIME
 	# t26: у вида «Бестиарий v2» телеграф ещё и рисуется (act = T0 телеграф ->
 	# T1 удар листа); у легаси-вепря act-анимации нет — ветка молчит.

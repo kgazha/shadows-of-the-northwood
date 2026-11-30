@@ -27,7 +27,7 @@ var fails := 0
 var checks := 0
 var toasts: Array = []
 var world: Node2D
-var hero = null  # НЕ typизируем: cast_skill/skill_cd —Members player.gd, доступ динамический
+var hero = null  # НЕ типизируем: cast_skill/skill_cd — члены player.gd, доступ динамический
 
 # Заглушка world.gd ровно под контракты мобов/героя: player, tile_to_world
 # (мир как в world.gd: TILE=16, +2 по Y), on_player_death.

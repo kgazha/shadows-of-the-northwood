@@ -36,7 +36,7 @@ func theory_item(kind: String) -> Dictionary:  # herb/potion units per kill
 
 func _ready() -> void:
 	print("SEED=%d N=%d" % [SEED, N])
-	# --- симуляция на сид-фиксированном RNG (semantика loot.gd) ---
+	# --- симуляция на сид-фиксированном RNG (семантика loot.gd) ---
 	for kind in KINDS:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = SEED
