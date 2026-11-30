@@ -94,6 +94,11 @@ var tilemap: TileMapLayer
 var chest_node: Node2D
 var boss_node: Node2D
 var exit_node: Node2D
+## t48 (30.11): multi-floor — мета этажей (лестницы/сундуки/мобы) + все сундуки.
+var _floors_meta: Array = []
+var _meta_v2 := {}
+var chest_nodes: Array = []
+var stairs_nodes: Array = []
 
 static func relic_pool_for(belt_: int) -> Array:
 	return RELIC_POOLS["t2"] if belt_ >= 4 else (RELIC_POOLS["t1"] if belt_ >= 2 else RELIC_POOLS["t0"])
@@ -115,11 +120,15 @@ func setup(p_world: Node2D, p_map: Dictionary) -> void:
 	chest_tile = Vector2i(int(ch[0]), int(ch[1]))
 	var bo: Array = meta.get("boss", [-1, -1])
 	boss_tile = Vector2i(int(bo[0]), int(bo[1]))
+	_floors_meta = meta.get("floors", [])
+	_meta_v2 = meta
 	_build_tiles()
 	_build_walls()
 	_spawn_exit()
-	_spawn_chest()
+	_spawn_chests_v2()
 	_spawn_boss()
+	_spawn_stairs_v2()
+	_spawn_trash_v2()
 
 func tile_to_world(t: Vector2i) -> Vector2:
 	return Vector2((t.x + 0.5) * TILE, (t.y + 0.5) * TILE + 2.0)
@@ -204,13 +213,94 @@ func _spawn_exit() -> void:
 	e.setup(self, spawn_tile)
 	exit_node = e
 
-func _spawn_chest() -> void:
-	if chest_tile.x < 0:
+## t48 (30.11): сундуки по всем этажам (2–3 на забег). Финальный (== meta.chest)
+## — прежний канал гаранта реликта (uid/пул 1:1 с t19); средние — обычная
+## награда сундука Loot.chest_reward. uid каждого — клетка (D4 chests_used).
+func _spawn_chests_v2() -> void:
+	var all: Array = []
+	for fmeta in _floors_meta:
+		for cxy in (fmeta as Dictionary).get("chests", []):
+			all.append(Vector2i(int((cxy as Array)[0]), int((cxy as Array)[1])))
+	if all.is_empty() and chest_tile.x >= 0:
+		all.append(chest_tile)
+	for t in all:
+		var c := MiniChest.new()
+		add_child(c)
+		var relic: bool = t == chest_tile
+		c.setup(self, t, relic)
+		chest_nodes.append(c)
+		if relic:
+			chest_node = c
+
+## t48 (30.11): перестановка героя по лестнице (тот же clear_player_pos,
+## что телепорты apply_area; камера — snap в том же кадре).
+func goto_tile(t: Vector2i) -> void:
+	GameAudio.sfx("ui_click")
+	var target := global_position + tile_to_world(t)
+	world.player.global_position = world.clear_player_pos(target)
+	world._snap_camera()
+
+## t48 (30.11): лестницы — E-интеракторы на спаренных клетках этажей.
+func _spawn_stairs_v2() -> void:
+	for fi in _floors_meta.size():
+		var fmeta: Dictionary = _floors_meta[fi]
+		if fmeta.get("down") != null:
+			var d: Array = fmeta["down"]
+			var s := MiniStair.new()
+			add_child(s)
+			s.setup(self, Vector2i(int(d[0]), int(d[1])), true, fi)
+			stairs_nodes.append(s)
+		if fmeta.get("up") != null and fi > 0:
+			var u: Array = fmeta["up"]
+			var s2 := MiniStair.new()
+			add_child(s2)
+			s2.setup(self, Vector2i(int(u[0]), int(u[1])), false, fi)
+			stairs_nodes.append(s2)
+
+## t48 (30.11): моб-спавн по комнатам (мета.mobs: [семейство, x, y, этаж]).
+## Статы — канон бестиария: сначала поясной множитель, ПОСЛЕ — элита t34
+## (elites.apply, соль "mz:<биом>", ordinal — индекс в мета-таблице: та же
+## клетка/порядок = та же монета при пересборки, паттерн biome_zone:389).
+const TRASH_SCRIPTS := {"slime": "res://scripts/slime.gd",
+		"brute": "res://scripts/brute.gd",
+		"archer": "res://scripts/mob_archer.gd",
+		"swarmling": "res://scripts/mob_swarmling.gd",
+		"wraith": "res://scripts/mob_wraith.gd"}
+
+func _spawn_trash_v2() -> void:
+	if _floors_meta.is_empty():
 		return
-	var c := MiniChest.new()
-	add_child(c)
-	c.setup(self, chest_tile)
-	chest_node = c
+	var ordinal := 0
+	for ent in _meta_v2.get("mobs", []):
+		var fam := String(ent[0])
+		if not TRASH_SCRIPTS.has(fam):
+			ordinal += 1
+			continue
+		var tile := Vector2i(int(ent[1]), int(ent[2]))
+		var m = load(TRASH_SCRIPTS[fam]).new()
+		if fam == "wraith":
+			m.feel_v1 = true
+		if fam == "brute":
+			m.boss = false
+			m.tier = OW.brute_tier(belt)
+			m.belt_loot = "brute_t%d@b%d" % [m.tier, belt]
+		else:
+			m.loot_kind = "%s@b%d" % [fam, belt]
+		add_child(m)
+		m.setup(world, tile)
+		var mult := OW.belt_mult(belt)
+		if "hp" in m:
+			m.hp = maxi(1, int(round(int(m.hp) * mult)))
+		if "max_hp" in m:
+			m.max_hp = maxi(1, int(round(int(m.max_hp) * mult)))
+		if "dmg" in m:
+			m.dmg = maxi(1, int(round(int(m.dmg) * mult)))
+		if "dmg_mult" in m:
+			m.dmg_mult = mult
+		OW.apply_biome_skin(m, biome)
+		var EL := load("res://scripts/elites.gd")
+		EL.apply(m, "mz:" + biome, tile, ordinal)
+		ordinal += 1
 
 ## Мини-босс: remap существующей шкуры (BOSS_FAM), ярус/пояс — каноном
 ## (_spawn_bestiary-порядок: сначала базовые статы, множители ПОСЛЕ).
@@ -377,9 +467,11 @@ class MiniChest:
 	## реликтовое серебро +40. Персист — канон D4 "chest@mini_<z>:x,y".
 	var zone
 	var used := false
+	var relic := true   # t48 (30.11): false — средний сундук забега (обычная награда)
 	var uid := ""
-	func setup(p_zone, tile: Vector2i) -> void:
+	func setup(p_zone, tile: Vector2i, p_relic: bool = true) -> void:
 		zone = p_zone
+		relic = p_relic
 		uid = "chest@mini_%s:%d,%d" % [zone.biome, tile.x, tile.y]
 		position = zone.tile_to_world(tile)
 		used = GameState.chests_used.has(uid)
@@ -405,7 +497,10 @@ class MiniChest:
 			return
 		used = true
 		GameState.chest_mark_used(uid)
-		Loot.quest_relic(GameState, "mini_" + String(zone.biome), zone._relic_pool())
+		if relic:
+			Loot.quest_relic(GameState, "mini_" + String(zone.biome), zone._relic_pool())
+		else:
+			Loot.chest_reward(GameState)  # t48 (30.11): средний сундук — обычная награда
 		Achv.on_chest_opened()
 		GameState.quest_changed.emit()  # автосейв: сундук осядет в сохранении
 		if ResourceLoader.exists(CaveArt.ATLAS_PATH) and CaveArt.REGIONS.has("CHEST_OPEN"):
@@ -442,3 +537,60 @@ class MiniBossWatch:
 			QuestsData.note_belt_mini(GameState, String(zone.biome))
 			GameState.toast.emit(zone.close_line())
 			GameState.quest_changed.emit()
+
+class MiniStair:
+	extends Area2D
+	## t48 (30.11): лестница между этажами одного забега. Пара: down этажа i
+	## ведёт в spawn-комнату этажа i+1; up этажа i (в её же spawn-комнате) —
+	## на клетку down этажа i-1. Контракт интерактора — как у хода (E, хинт
+	## STAIR_HINT на каждый пролёт, rim того же биома). Перестановка —
+	## clear_player_pos + snap камеры (зона одна, transition не нужен).
+	const MDS := preload("res://scripts/mini_dungeon.gd")
+	var zone
+	var down := true
+	var floor_i := 0
+	var _hint := ""
+	func setup(p_zone, tile: Vector2i, p_down: bool, fi: int = 0) -> void:
+		zone = p_zone
+		down = p_down
+		floor_i = fi
+		position = zone.tile_to_world(tile)
+		var root := MiniHoleArt.new()
+		root.rim = MDS.hole_rim(String(zone.biome))
+		root.stub_biome = ""
+		root.scale = Vector2(0.8, 0.55)
+		root.position = Vector2(0, -2)
+		add_child(root)
+		var cs := CollisionShape2D.new()
+		var sh := CircleShape2D.new()
+		sh.radius = 14.0
+		cs.shape = sh
+		add_child(cs)
+		collision_layer = 0
+		collision_mask = 1
+		body_entered.connect(_on_enter)
+		body_exited.connect(_on_exit)
+		_hint = MDS.stair_hint(String(zone.biome), down)
+	func get_hint() -> String:
+		return _hint
+	func try_interact() -> void:
+		var fm: Array = zone._floors_meta
+		var fi := floor_i
+		if down:
+			if fi + 1 >= fm.size():
+				return
+			var t: Array = (fm[fi + 1] as Dictionary)["spawn"]
+			zone.goto_tile(Vector2i(int(t[0]), int(t[1])))
+		else:
+			if fi - 1 < 0:
+				return
+			var d: Array = (fm[fi - 1] as Dictionary)["down"]
+			if d == null:
+				return
+			zone.goto_tile(Vector2i(int(d[0]), int(d[1])))
+	func _on_enter(b: Node) -> void:
+		if b.is_in_group("player"):
+			zone.world.near.append(self)
+	func _on_exit(b: Node) -> void:
+		if b.is_in_group("player"):
+			zone.world.near.erase(self)

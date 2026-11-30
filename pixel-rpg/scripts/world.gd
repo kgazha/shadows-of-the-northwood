@@ -1259,7 +1259,7 @@ func enter_mini(b: String) -> void:
 		if first:
 			GameState.set_flag("mini.seen." + b, "1")
 			GameState.toast.emit(MDZ.enter_toast(b))
-			if FirstHint.I != null: FirstHint.I.show_hint("mini", "Микро-подземелье: смерть здесь — конец забега. Сундук с реликтом — за дальней комнатой.")
+			if FirstHint.I != null: FirstHint.I.show_hint("mini", "Микро-подземелье: смерть здесь — конец забега. Ступени ведут глубже; сундук с реликтом — на нижнем этаже, за дальней комнатой.")
 		GameState.input_locked = false)
 
 ## Выход «тем же интерактором»: apply_area ставит героя на клетку хода.

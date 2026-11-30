@@ -1023,6 +1023,15 @@ func w9_boar() -> void:
 # мини-босс в дальней комнате, перф-прогрев (утечки/раунд-трипы). Ген
 # (связность ×8 сидов) — в qa_pg PG12; здесь — живая проводка world.
 
+## t48 (30.11): счётчик нод мира без AudioStreamPlayer — ленивый пул
+## GameAudio дозревает на первых звуках и переиспользуется (не утечка).
+func _cnt_no_audio(w: Node) -> int:
+	var n := 0
+	for c in w.find_children("*", "", true, false):
+		if c.get_class() != "AudioStreamPlayer":
+			n += 1
+	return n
+
 func w10_mini() -> void:
 	if world == null:
 		chk(false, "W10.0 живой world не поставлен")
@@ -1050,17 +1059,21 @@ func w10_mini() -> void:
 	chk(String(world.active_area) == "mini_forest",
 			"W10.2a enter_mini -> active_area mini_forest")
 	var mz = world.mini_grids.get("forest", null)
-	chk(mz != null and mz.map_w == 40 and mz.map_h == 24,
-			"W10.2b внутренняя карта 40×24 собрана")
+	# t48 (30.11): карта v2 — этажи 56×32 в одной решётке через 2 глухих ряда
+	var nf := int(mz._meta_v2.get("n_floors", 0)) if mz != null else 0
+	chk(mz != null and mz.map_w == int(MD.W) and nf >= 3 \
+			and mz.map_h == nf * int(MD.FLOOR_PERIOD) - int(MD.FLOOR_GAP),
+			"W10.2b внутренняя карта v2 %dx%d на %d этажа собрана" % [int(MD.W), nf, nf])
 	if mz == null:
 		return
 	var spawn_w: Vector2 = Vector2(0.0, float(MD.MINI_Y)) + mz.spawn_world_pos()
 	chk(world.player.global_position.distance_to(spawn_w) < 0.75,
 			"W10.2c герой на спавне хода (клетка выхода)")
 	var cam = world.cam
-	chk(cam.limit_top == int(MD.MINI_Y) and cam.limit_bottom == int(MD.MINI_Y) + 24 * 16
-			and cam.limit_right == 40 * 16,
-			"W10.2d лимиты камеры = границы хода (этаж 48000)")
+	chk(cam.limit_top == int(MD.MINI_Y)
+			and cam.limit_bottom == int(MD.MINI_Y) + mz.map_h * 16 \
+			and cam.limit_right == int(MD.W) * 16,
+			"W10.2d лимиты камеры = границы хода v2 (этаж 48000)")
 	chk(mz.exit_node != null and is_instance_valid(mz.exit_node),
 			"W10.2e выход «тем же интерактором» стоит на спавне")
 	# W10.3 мини-босс: якорь = meta.far (тот же чистый generate), статы — пин
@@ -1097,6 +1110,18 @@ func w10_mini() -> void:
 		chk(int(GameState.gold) == gold0 and GameState.owned_gear.size() == owned_before.size() + 1
 				and GameState.chests_used.has("chest@mini_forest:%d,%d" % [mz.chest_tile.x, mz.chest_tile.y]),
 				"W10.4c повторный тычок — ноль награды (сундук один раз за круг)")
+	# W10.9 t48 (30.11): многоэтажность — лестницы-пролёты, сундуки по забегу,
+	# моб-спавн по комнатам (элиты t34 солью "mz:<биом>")
+	chk(int(mz.stairs_nodes.size()) == 2 * (nf - 1) and nf >= 3,
+			"W10.9a лестен %d — %d пролётов лестниц (2 на переход)" % [nf, 2 * (nf - 1)])
+	var nch := int(mz.chest_nodes.size())
+	chk(nch >= 2 and nch <= 3 and mz.chest_node != null,
+			"W10.9b сундуков в забеге %d (2..3, финальный — гарант)" % nch)
+	var nmobs := 0
+	for c in mz.get_children():
+		if c.is_in_group("enemy"):
+			nmobs += 1
+	chk(nmobs >= 1, "W10.9c моб-спавн по комнатам есть (%d вражин в сцене t48)" % nmobs)
 	# W10.5 смерть мини-босса = «ход закрыт» (q.bm.forest; watch против teardown)
 	if boss != null:
 		boss.dying = true
@@ -1115,14 +1140,27 @@ func w10_mini() -> void:
 	chk(String(GameState.resolve_resume_zone("mini_forest")) == "mini_forest",
 			"W10.7 резолвер зон пропускает mini_forest")
 	GameState.area = "village"
-	# W10.8 перф-прогрев: три туда-обратно — утечек нод нет, контейнер один
-	var cnt0: int = world.find_children("*", "", true, false).size()
+	# W10.8 перф-прогрев: три туда-обратно — утечек нод нет, контейнер один.
+	# t48 (30.11): AudioStreamPlayer из счётчика вон — это ленивый пул
+	# GameAudio (созревает на первом звуке перехода/лута, переиспользуется),
+	# а не утечка сцены хода.
+	var cnt0: int = _cnt_no_audio(world)
+	var paths0 := {}
+	for n0 in world.find_children("*", "", true, false):
+		paths0[str(n0.get_path())] = true
 	for _r in 3:
 		world.enter_mini("forest")
 		await _frames(40)
 		world.exit_mini("forest")
 		await _frames(40)
-	var cnt1: int = world.find_children("*", "", true, false).size()
+	var cnt1: int = _cnt_no_audio(world)
+	if cnt1 != cnt0:
+		# t48 (30.11): диагностический дифф — имена новых узлов в лог
+		var extra: Array = []
+		for n1 in world.find_children("*", "", true, false):
+			if not paths0.has(str(n1.get_path())) and n1.get_class() != "AudioStreamPlayer":
+				extra.append("%s:%s" % [n1.name, n1.get_class()])
+		print("  [W10.8] лишние ноды: %s" % str(extra))
 	chk(cnt1 == cnt0 and (world.mini_cont as Dictionary).size() == 1,
 			"W10.8 прогресс-раунды хода×3: утечек нод 0, сцена переиспользуется")
 	# W10.9 (t25, 25.11, находка t22 diag-t22/mini_save_probe): сейв ВНУТРИ хода
@@ -1193,7 +1231,7 @@ func w11_minis() -> void:
 		await _frames(40)
 		world.exit_mini(String(b0))
 		await _frames(40)
-	var cnt0: int = world.find_children("*", "", true, false).size()
+	var cnt0: int = _cnt_no_audio(world)
 	for b in MD.BIOMES:
 		var bio := String(b)
 		if bio == "forest":
@@ -1214,7 +1252,7 @@ func w11_minis() -> void:
 		var mz = world.mini_grids.get(bio, null)
 		var fy := int(MD.mini_y(bio))
 		var ok_in: bool = String(world.active_area) == "mini_" + bio and mz != null \
-				and world.cam.limit_top == fy and world.cam.limit_bottom == fy + 24 * 16 \
+				and world.cam.limit_top == fy and world.cam.limit_bottom == fy + mz.map_h * 16 \
 				and world.player.global_position.distance_to(
 						Vector2(0.0, MD.mini_y(bio)) + mz.spawn_world_pos()) < 0.75 \
 				and String(GameState.resolve_resume_zone("mini_" + bio)) == "mini_" + bio
@@ -1262,7 +1300,7 @@ func w11_minis() -> void:
 		chk(String(world.active_area) == "loc_" + bio
 				and world.player.global_position.distance_to((hole as Node2D).global_position) < 0.75,
 				"W11[%s]e выход на клетку хода" % bio)
-	var cnt1: int = world.find_children("*", "", true, false).size()
+	var cnt1: int = _cnt_no_audio(world)
 	chk(cnt1 == cnt0, "W11.x обход биомов: утечек нод нет (%d == %d)" % [cnt1, cnt0])
 
 ## t26 «Бестиарий v2» (26.11, вердикт пользователя «принимаем бестиарий всех»):

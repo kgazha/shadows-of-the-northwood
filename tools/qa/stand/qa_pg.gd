@@ -791,25 +791,29 @@ const MINI_N := 8
 # датированный перепин только своей зоны» (t20):forest пин 25.11 t19, прочие
 # строки added 25.11 t20 по факту открытия биома. Пустая/нулевая строка =
 # биом ещё не запинен (красный до пинновки — планово).
+# t48 (30.11) ПЕРЕСЪЁМКА ВСЕХ СТРОК: планиметрия v2 (3–4 этажа 56×32 в одной
+# решётке, лестницы/сундуки/мобы в мете) — старый канон 40×24 заменён
+# дословно утверждённым превью t47; перепин датированный, WM/GOLDEN-пины
+# открытого мира НЕ тронуты. Съёмка — повтор канона tools_art/t48_pins.gd.
 const GOLDEN_MINI_PINS := {
-	"forest": [-6030551601869369432, 1154886462938138434,
-			-3114410360865595063, -3965890087986326957, 925730499021545312,
-			1090194656137663427, 18686846262414015, 4416759497817221237],  # t19 25.11
-	"steppe": [7358676138047515151, -7472501534681731420,
-			8850234298201729831, -8872145745433655077, 7899300456401514655,
-			4510298889119075651, 3814351202253213434, -3331495903624114317],  # t20 25.11
-	"desert": [1498433426308306036, 8039670826091219658,
-			-8661087342432766801, -8984093234253030275, -3297759871884377048,
-			3985349775579055026, -7071727417246324609, 8951765669067930802],  # t20 25.11
-	"snow": [-4622590530229389352, 2055072947249197928,
-			5214455640158675306, -6827587517710437981, -8470988617368294890,
-			-4699979332049563751, -6400637898619947541, -1856950381376075228],  # t20 25.11
-	"castle": [2561536177336584476, 2750707830800916825,
-			-7666361124769607280, 568215379900190487, 3051836272538683816,
-			3939189919996782055, 6313097419253685917, 7847280489981715717],  # t20 25.11
-	"dungeon": [240437127313881251, 4894184675851016677,
-			-4153367350835419957, 8674027100302836086, 482731112093588444,
-			-9196264111912036105, -2558100275147529404, 6674334383960380088],  # t20 25.11
+	"forest": [-5052583952347161734, 6442273340096726330,
+			2257010737618886611, 2911582121642832003, -5127389602961562953,
+			8908136569997389945, 5334930253975306431, 1238820009982371010],  # t48 30.11
+	"steppe": [4232308165715988133, -3040297846466036327,
+			8540618227341010225, 3547896759474955113, -8650042207778248270,
+			-5082020407308233530, 5023922623363796193, -4899289913881334776],  # t48 30.11
+	"desert": [-7008862455360940668, 4732584208988344751,
+			-5988355505011641490, -1661017130981614736, -8561480495316620721,
+			-7020973589947404542, 8387983269217380674, 446715288172439898],  # t48 30.11
+	"snow": [-3333161004630534461, -5327071668717603962,
+			-3859698545914171110, -3420131441427739451, -7305940734885544184,
+			-3575047673907714018, 1315445124002645304, 1427606743365486348],  # t48 30.11
+	"castle": [834495254194039780, 7939174762519450115,
+			-8504229638492978190, 8078311981955122462, 7980832298176906589,
+			-3015187650602013070, -6033340262864129437, 2490238159869937906],  # t48 30.11
+	"dungeon": [-5958426528452183297, 2393148736779564508,
+			-2902587237386141666, 6760754667323486108, 8811111173118512871,
+			-3171791781108224593, -3688514955950874623, 1914350452608603914],  # t48 30.11
 }
 
 func _mini_seeds() -> Array:
@@ -833,11 +837,15 @@ func pg12_mini() -> void:
 	for b in md.BIOMES:
 		_pg12_bio(md, ow, String(b))
 
-## Полный PG12-экран ОДНОГО биома: 8 проверок (детерминизм/комнаты/BFS/
-## дальняя/якоря/периметр/GOLDEN-строка/pick_hole+достижимость).
+## t48 (30.11) «Подземелья v2»: экран v2 — 9 проверок на биом (было 8):
+## этажность (замок=4), связность каждого этажа (ноль карманов) с достижими-
+## мостью лестниц/сундуков/босса/моб-клеток, разделители глухие, босс —
+## дальняя финала, якоря разнесены, зал ровно один и коридоры 1..2 (по
+## rect-мета замка), GOLDEN-строка (пересъёмка t48), pick_hole (прежний .h),
+## метрика t48: медиана генерации <=2.0 мс/этаж (капитанская замена x1.1,
+## обоснование — PLAN_DUNGEONS_V2.md п.1).
 func _pg12_bio(md: Variant, ow: Variant, biome: String) -> void:
 	var fl := String(md.floor_ch(biome))
-	# .a — детерминизм: бит-в-бит повтор на 8 сидах
 	var bad_a: Array = []
 	for rs in _mini_seeds():
 		if str(md.generate(rs, biome)) != str(md.generate(rs, biome)):
@@ -851,39 +859,76 @@ func _pg12_bio(md: Variant, ow: Variant, biome: String) -> void:
 		var m: Dictionary = md.generate(rs, biome)
 		var rows: Array = m["grid"]
 		var meta: Dictionary = m["meta"]
-		var n: int = int(meta.get("n_rooms", 0))
+		var nf := int(meta.get("n_floors", 0))
+		var want_nf := 4 if biome == "castle" else 3
+		if nf < want_nf or nf > 4:
+			bad_b.append("seed %d: этажей %d" % [rs, nf])
+			continue
+		var nrooms := int(meta.get("n_rooms", 0))
+		if nrooms < 12:
+			bad_b.append("seed %d: комнат %d (<12)" % [rs, nrooms])
 		var centers: Array = meta.get("centers", [])
-		if n < 3 or n > 4 or centers.size() != n:
-			bad_b.append("seed %d: комнат %d, центров %d" % [rs, n, centers.size()])
-		var sp := Vector2i(int((meta["spawn"] as Array)[0]), int((meta["spawn"] as Array)[1]))
-		var chest := Vector2i(int((meta["chest"] as Array)[0]), int((meta["chest"] as Array)[1]))
-		var boss := Vector2i(int((meta["boss"] as Array)[0]), int((meta["boss"] as Array)[1]))
+		if centers.size() != nrooms:
+			bad_b.append("seed %d: центров %d != комнат %d" % [rs, centers.size(), nrooms])
 		for c in centers:
 			var cv: Vector2i = c
 			if String(String(rows[cv.y])[cv.x]) != fl:
-				bad_b.append("seed %d: центр комнаты (%d,%d) не пол" % [rs, cv.x, cv.y])
-		var dist: Dictionary = md.bfs(rows, sp, fl)
-		if not dist.has("%d,%d" % [boss.x, boss.y]) or not dist.has("%d,%d" % [chest.x, chest.y]):
-			bad_c.append("seed %d: boss/chest недостижимы от spawn (BFS)" % rs)
-			continue
-		for c in centers:
-			var cv2: Vector2i = c
-			if not dist.has("%d,%d" % [cv2.x, cv2.y]):
-				bad_c.append("seed %d: центр (%d,%d) недостижим" % [rs, cv2.x, cv2.y])
-		var db := int(dist["%d,%d" % [boss.x, boss.y]])
-		var worst_centers := 0
-		for c in centers:
-			var cv3: Vector2i = c
-			worst_centers = maxi(worst_centers, int(dist.get("%d,%d" % [cv3.x, cv3.y], 0)))
-		if db != worst_centers:
-			bad_d.append("seed %d: boss не дальняя (d=%d, centers=%d)" % [rs, db, worst_centers])
-		if boss == chest or boss == sp or chest == sp \
-				or OW9_cheb(chest, sp) < 5 or OW9_cheb(boss, sp) < 5:
-			bad_e.append("seed %d: якоря слиплись sp=%s chest=%s boss=%s" % [rs, sp, chest, boss])
-	check("PG12[%s]b: комнаты 3..4, центры на полу (%d сидов)" % [biome, MINI_N], _report("PG12b", bad_b))
-	check("PG12[%s]c: BFS 4-связность spawn->boss/chest/центры (%d сидов)" % [biome, MINI_N], _report("PG12c", bad_c))
-	check("PG12[%s]d: мини-босс в дальней комнате (BFS-max) (%d сидов)" % [biome, MINI_N], _report("PG12d", bad_d))
-	check("PG12[%s]e: якоря spawn/chest/boss различны и разнесены (%d сидов)" % [biome, MINI_N], _report("PG12e", bad_e))
+				bad_b.append("seed %d: центр (%d,%d) не пол" % [rs, cv.x, cv.y])
+		var floors: Array = meta.get("floors", [])
+		for fi in floors.size():
+			var fmeta: Dictionary = floors[fi]
+			var frows: Array = md.floor_rows(rows, fi)
+			var fsp: Array = fmeta["spawn"]
+			var fd: Dictionary = md.bfs(frows, Vector2i(int(fsp[0]), int(fsp[1]) - fi * int(md.FLOOR_PERIOD)), fl)
+			var iso := 0
+			for y in frows.size():
+				for x in String(frows[0]).length():
+					if String(String(frows[y])[x]) == fl and not fd.has("%d,%d" % [x, y]):
+						iso += 1
+			if iso > 0:
+				bad_c.append("seed %d ф%d: карманы %d" % [rs, fi, iso])
+			for key in ["down", "up"]:
+				if fmeta[key] == null:
+					continue
+				var tc: Array = fmeta[key]
+				var tl := Vector2i(int(tc[0]), int(tc[1]) - fi * int(md.FLOOR_PERIOD))
+				if not fd.has("%d,%d" % [tl.x, tl.y]):
+					bad_c.append("seed %d ф%d: %s недостижим" % [rs, fi, key])
+			for cxy in (fmeta["chests"] as Array):
+				var cl := Vector2i(int(cxy[0]), int(cxy[1]) - fi * int(md.FLOOR_PERIOD))
+				if not fd.has("%d,%d" % [cl.x, cl.y]):
+					bad_c.append("seed %d ф%d: сундук недостижим" % [rs, fi])
+			if fmeta["boss"] != null:
+				var bl := Vector2i(int((fmeta["boss"] as Array)[0]), int((fmeta["boss"] as Array)[1]) - fi * int(md.FLOOR_PERIOD))
+				if not fd.has("%d,%d" % [bl.x, bl.y]):
+					bad_c.append("seed %d: босс недостижим" % [rs])
+				var worst := 0
+				for rr in (fmeta["rects"] as Array):
+					if String(rr[4]) == "nook":
+						continue  # канон «дальняя» = комната (t19), ниши не кандидаты
+					var rc := Vector2i(int(rr[0]) + int(rr[2] / 2), int(rr[1]) + int(rr[3] / 2) - fi * int(md.FLOOR_PERIOD))
+					worst = maxi(worst, int(fd.get("%d,%d" % [rc.x, rc.y], 0)))
+				var db := int(fd.get("%d,%d" % [bl.x, bl.y], -1))
+				if db != worst:
+					bad_d.append("seed %d: босс не дальняя (d=%d, max=%d)" % [rs, db, worst])
+		for mo in (meta.get("mobs", []) as Array):
+			var mfi := int(mo[3])
+			var mrows: Array = md.floor_rows(rows, mfi)
+			var mty := int(mo[2]) - mfi * int(md.FLOOR_PERIOD)
+			if String(String(mrows[mty])[int(mo[1])]) != fl:
+				bad_c.append("seed %d: моб-клетка не пол" % rs)
+		var spv: Array = meta["spawn"]
+		var chv: Array = meta["chest"]
+		var boq: Array = meta["boss"]
+		var sp9 := Vector2i(int(spv[0]), int(spv[1]))
+		var ch9 := Vector2i(int(chv[0]), int(chv[1]))
+		var bo9 := Vector2i(int(boq[0]), int(boq[1]))
+		if bo9 == ch9 or OW9_cheb(ch9, bo9) < 5 or OW9_cheb(sp9, bo9) < 5:
+			bad_e.append("seed %d: якоря sp=%s chest=%s boss=%s" % [rs, sp9, ch9, bo9])
+	check("PG12[%s]b: этажность/комнаты/центры (%d сидов)" % [biome, MINI_N], _report("PG12b", bad_b))
+	check("PG12[%s]c: связность этажей (карманы/лестницы/сундуки/босс/мобы) (%d сидов)" % [biome, MINI_N], _report("PG12c", bad_c))
+	check("PG12[%s]d: мини-босс в дальней комнате финала (BFS-max) (%d сидов)" % [biome, MINI_N], _report("PG12d", bad_d))
+	check("PG12[%s]e: якоря entrance/chest/boss разнесены (%d сидов)" % [biome, MINI_N], _report("PG12e", bad_e))
 	var bad_f: Array = []
 	for rs in _mini_seeds():
 		var rows2: Array = (md.generate(rs, biome) as Dictionary)["grid"]
@@ -897,7 +942,63 @@ func _pg12_bio(md: Variant, ow: Variant, biome: String) -> void:
 			if rw[0] != "#" or rw[rw.length() - 1] != "#":
 				bad_f.append("seed %d: пол в боковом периметре" % rs)
 				break
-	check("PG12[%s]f: периметр хода глухой (%d сидов)" % [biome, MINI_N], _report("PG12f", bad_f))
+		var nf2 := int(((md.generate(rs, biome) as Dictionary)["meta"])["n_floors"])
+		for fi in range(1, nf2):
+			for gyy in range(fi * int(md.FLOOR_PERIOD) - int(md.FLOOR_GAP), fi * int(md.FLOOR_PERIOD)):
+				if String(rows2[gyy]).count(fl) != 0:
+					bad_f.append("seed %d: разделитель %d не глухой" % [rs, gyy])
+	# .i — замокская грамматика: РОВНО ОДИН зал, коридоры шириной 1..2
+	var bad_i: Array = []
+	for rs in _mini_seeds():
+		var m5: Dictionary = md.generate(rs, biome)
+		var meta5: Dictionary = m5["meta"]
+		var halls := 0
+		for fmeta in (meta5["floors"] as Array):
+			for rr in ((fmeta as Dictionary)["rects"] as Array):
+				if String(rr[4]) == "hall":
+					halls += 1
+		if biome == "castle" and halls != 1:
+			bad_i.append("seed %d: залов %d != 1" % [rs, halls])
+		# «нет открытых полей» честной квадратной меткой: вне rect-ов комнат и
+		# ниш запрещён сплошной пятно пола 3×3 (коридор ширины 2 третий столбец
+		# не набирает; collinear-стык двух коридоров одной линии ширину не
+		# меняет — длину прогона мы не запрещаем: t47 «коридоры 1–2 клетки»
+		# про ШИРИНУ, зал/комнаты — в своих rect-ах).
+		var rects_all: Array = []
+		for fmeta in (meta5["floors"] as Array):
+			for rr in ((fmeta as Dictionary)["rects"] as Array):
+				rects_all.append(rr)
+		var rows5: Array = m5["grid"]
+		var hw := String(rows5[0]).length()
+		var inroom := PackedByteArray()
+		inroom.resize(hw * rows5.size())
+		for rr in rects_all:
+			for yy in range(int(rr[1]), int(rr[1]) + int(rr[3])):
+				for xx in range(int(rr[0]), int(rr[0]) + int(rr[2])):
+					if yy >= 0 and yy < rows5.size() and xx >= 0 and xx < hw:
+						inroom[yy * hw + xx] = 1
+		var blob := ""
+		for y in range(rows5.size() - 2):
+			if blob != "":
+				break
+			for x in range(hw - 2):
+				if int(inroom[y * hw + x]) != 0:
+					continue
+				var solid := true
+				for dy in 3:
+					for dx in 3:
+						var iy := y + dy
+						var ix := x + dx
+						if ix >= hw or iy >= rows5.size() or int(inroom[iy * hw + ix]) != 0 \
+								or String(String(rows5[iy])[ix]) != fl:
+							solid = false
+				if solid:
+					blob = "(%d,%d)" % [x, y]
+					break
+		if blob != "":
+			bad_i.append("seed %d: пятно пола 3x3 вне комнат в %s" % [rs, blob])
+	check("PG12[%s]f: периметр и разделители глухие (%d сидов)" % [biome, MINI_N], _report("PG12f", bad_f))
+	check("PG12[%s]i: грамматика — зал ровно один, коридоры 1..2 без поля (%d сидов)" % [biome, MINI_N], _report("PG12i", bad_i))
 	# .g — GOLDEN-строка биома (канон планиметрии всей картой: сетка+мета)
 	var pins: Array = GOLDEN_MINI_PINS.get(biome, [])
 	var bad_g: Array = []
@@ -909,6 +1010,16 @@ func _pg12_bio(md: Variant, ow: Variant, biome: String) -> void:
 	if not bad_g.is_empty():
 		print("  [PG12g:%s] фактические хэши: %s" % [biome, str(bad_g)])
 	check("PG12[%s]g: GOLDEN-MINI-PIN генератора ×%d" % [biome, MINI_N], _report("PG12g", bad_g))
+	# .j — метрика t48 (30.11, капитанская замена x1.1): медиана <=2.0 мс/этаж
+	var times: Array = []
+	for i in 120:
+		var t0 := Time.get_ticks_usec()
+		var mj: Dictionary = md.generate(991000 + i * 7919, biome)
+		var dt := Time.get_ticks_usec() - t0
+		times.append(int(float(dt) / float(int((mj["meta"] as Dictionary)["n_floors"]))))
+	times.sort()
+	var med := float(times[60]) / 1000.0
+	check("PG12[%s]j: генерация <= 2.0 мс/этаж (медиана %.3f) — метрика t48" % [biome, med], med <= 2.0)
 	# .h — клетка хода в локации биома: 'fl' у массы, вдали, достижима
 	var bad_h: Array = []
 	for rs in _mini_seeds():
@@ -929,7 +1040,7 @@ func _pg12_bio(md: Variant, ow: Variant, biome: String) -> void:
 		if not OW9_reachable(rows3, lsp, t):
 			bad_h.append("seed %d: ход недостижим от входа локации (BFS по проходимым)" % rs)
 	check("PG12[%s]h: pick_hole на loc_%s (клетка/дистанции/достижимость, %d сидов)" % [biome, biome, MINI_N], _report("PG12h", bad_h))
-	_pg12_n += 8
+	_pg12_n += 10
 
 static func OW9_cheb(a: Vector2i, b: Vector2i) -> int:
 	return maxi(absi(a.x - b.x), absi(a.y - b.y))

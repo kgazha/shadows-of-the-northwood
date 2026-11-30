@@ -486,6 +486,33 @@ func _in_any_loc(e: Node) -> bool:
 			return true
 	return false
 
+# ---------------- t48 (30.11): лестницы микро-подземелья ----------------------
+## Найти лестницу этажа fi (down=true — вниз с fi, down=false — вверх с fi).
+func _mini_stair(mz, fi: int, down: bool) -> Node:
+	for s in mz.stairs_nodes:
+		if int(s.get("floor_i")) == fi and bool(s.get("down")) == down:
+			return s
+	return null
+
+## Этаж, на котором сейчас герой (по мировой y внутри полосы биома).
+func _mini_floor_of_hero(biome: String) -> int:
+	return int(floor((world.player.global_position.y - MDZ.mini_y(biome)) / (16.0 * float(MDZ.FLOOR_PERIOD))))
+
+## Спуск/подъём на один пролёт честным E с доводом до нужного этажа.
+func _mini_step(mz, fi: int, down: bool, tag: String) -> bool:
+	var st: Node = _mini_stair(mz, fi, down)
+	if st == null:
+		finding("hole", "[%s] лестница ф%d (%s) не найдена" % [tag, fi, "down" if down else "up"])
+		return false
+	var want: int = fi + 1 if down else fi - 1
+	var ok: bool = await interact_with(st, tag,
+			(func() -> bool: return _mini_floor_of_hero("snow") == want))
+	await settle()
+	if _mini_floor_of_hero("snow") != want:
+		finding("hole", "[%s] лестница не привела на этаж %d (факт %d)" % [tag, want, _mini_floor_of_hero("snow")])
+		return false
+	return true
+
 # ---------------- честное взаимодействие -----------------------------------------------
 ## Дойти до интерактора, нажать E, дождаться предиката (или просто диалога/окна).
 func interact_with(node: Node, tag: String, pred: Callable = Callable(), budget_pred := 600) -> bool:
@@ -2154,9 +2181,16 @@ func stage_belt1_mini() -> void:
 	var mz = world.mini_grids.get("snow", null)
 	if not chk("belt1: сцена хода построена (mini_grids.snow)", mz != null, "nil"):
 		return
-	chk("belt1: карта хода %dx%d (обе оси >= вида — полос нет, t19)" % [int(mz.map_w), int(mz.map_h)],
-		int(mz.map_w) == int(MDZ.W) and int(mz.map_h) == int(MDZ.H),
-		"факт=%sx%s ждали=%sx%s" % [str(mz.map_w), str(mz.map_h), str(MDZ.W), str(MDZ.H)])
+	var nf := int(mz._meta_v2.get("n_floors", 0))
+	chk("belt1: карта хода %dx%d — %d этажа t48 (этаж 56x32 + глухие разделители; вне замка 3..4, замок 4)" % [int(mz.map_w), int(mz.map_h), nf],
+		int(mz.map_w) == int(MDZ.W) and nf >= 3 and nf <= 4 \
+				and int(mz.map_h) == nf * int(MDZ.FLOOR_PERIOD) - int(MDZ.FLOOR_GAP),
+		"факт=%sx%s ждали=%dx(%d*%d-%d)" % [str(mz.map_w), str(mz.map_h), str(MDZ.W), nf, MDZ.FLOOR_PERIOD, MDZ.FLOOR_GAP])
+	chk("belt1: лестницы на каждом пролёте (2 пролёта на этаж-переход, t48)",
+		int(mz.stairs_nodes.size()) == 2 * (nf - 1), "лестниц=%d ждали=%d" % [int(mz.stairs_nodes.size()), 2 * (nf - 1)])
+	chk("belt1: сундуки разложены по забегу (2..3, t48)",
+		int(mz.chest_nodes.size()) >= 2 and int(mz.chest_nodes.size()) <= 3,
+		"сундуков=%d" % int(mz.chest_nodes.size()))
 	chk("belt1: босс и сундук в разных комнатах (дальняя — боссу)",
 		int(mz.boss_tile.x) >= 0 and int(mz.chest_tile.x) >= 0 and mz.boss_tile != mz.chest_tile,
 		"boss=%s chest=%s" % [str(mz.boss_tile), str(mz.chest_tile)])
@@ -2180,6 +2214,12 @@ func stage_belt1_mini() -> void:
 		return
 	chk("belt1: ход цел после входа (сцена+босс жив)", not bool(mz.boss_node.get("dying")),
 		"hp=%s" % str(mz.boss_node.get("hp")))
+	# --- 4б. t48 (30.11): спуск лестницами до финального этажа (босс/сундук там)
+	for fi in nf - 1:
+		if not await _mini_step(mz, fi, true, "belt1_stair_dn%d" % fi):
+			return
+	chk("belt1: спуск лестницами привёл на финальный этаж %d (т48)" % (nf - 1),
+		_mini_floor_of_hero("snow") == nf - 1, "этаж=%d" % _mini_floor_of_hero("snow"))
 	# --- 5. мини-босс: честный бой ногами, статы по формуле (пин t22) ---
 	var boss: Node = mz.boss_node
 	var fam := String(MZ.BOSS_FAM.get("snow", "brute"))
@@ -2245,6 +2285,12 @@ func stage_belt1_mini() -> void:
 				again == affs, "факт=%s ролл=%s" % [str(affs), str(again)])
 		chk("belt1: награда «по руке» воину (can_equip ok; отсутствующий ключ = провал, не vacuous pass)",
 			bool(GD.can_equip(String(GameState.class_id), rid).get("ok", false)), rid)
+	# --- 6б. t48 (30.11): обратный подъём лестницами на этаж 0 (к выходу) ---
+	for fi in range(nf - 1, 0, -1):
+		if not await _mini_step(mz, fi, false, "belt1_stair_up%d" % fi):
+			return
+	chk("belt1: подъём лестницами вернул на этаж 0 (т48)",
+		_mini_floor_of_hero("snow") == 0, "этаж=%d" % _mini_floor_of_hero("snow"))
 	# --- 7. выход тем же ходом + повторный вход не дублирует реликт ---
 	var hole_pos: Vector2 = hole.get_global_position()
 	if mz.exit_node != null:
@@ -2270,6 +2316,10 @@ func stage_belt1_mini() -> void:
 			chk("belt1: повторный вход в закрытый ход — сундук уже открыт (%s)" % chest_uid,
 				again_used and GameState.chests_used.has(chest_uid), "used=%s" % str(again_used))
 			if mz2 != null and mz2.chest_node != null:
+				# t48 (30.11): сундук теперь на финальном этаже — к нему спускаемся
+				for fj in nf - 1:
+					if not await _mini_step(mz2, fj, true, "belt1_re_dn%d" % fj):
+						return
 				# Замер t22: открытый сундук остаётся живой нодой, но уходит из
 				# world.near[] — подсказки E больше нет. interact_with сюда звать
 				# нельзя: он ждёт near[] и выдал бы ложный softlock-finding,
@@ -2287,6 +2337,10 @@ func stage_belt1_mini() -> void:
 						"added=%s gold=%d->%d" % [str(_gear_added_since(gear2)), gold3, GameState.gold])
 			else:
 				chk("belt1: узел сундука хода жив после повторного входа", false, "chest_node=nil")
+			# t48 (30.11): поднимаемся к стойку выхода (этаж 0) перед выходом
+			for fj in range(nf - 1, 0, -1):
+				if not await _mini_step(mz2, fj, false, "belt1_re_up%d" % fj):
+					return
 			await interact_with(mz2.exit_node, "belt1_reenter_exit",
 					(func() -> bool: return String(world.active_area) == "loc_snow"))
 			await settle()
