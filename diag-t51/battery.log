@@ -1,0 +1,115 @@
+QA battery @ C:\Users\gazhakv\Documents\deepseek-harness\default-workspace
+godot: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\godot\Godot_v4.7.2-stable_win64_console.exe
+stage: C:\Users\gazhakv\Documents\deepseek-harness\default-workspace\tools\appdata_qa\stage\pixel-rpg
+[import] godot --headless --import ... exit=0, импортированных ресурсов в кэше: 65
+[run ] mb_1          ... 35/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_1_1.log
+[run ] mb_3          ... 34/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_3_1.log
+[run ] mb_4          ... 26/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_4_1.log
+[run ] mb_5          ... 4/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_5_1.log
+[run ] mb_6          ... 14/0 exit=0 GREEN  log=tools\appdata_qa\logs\mb_6_1.log
+[run ] qa_ng         ... 47/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ng_1.log
+[run ] qa_ng2        ... 22/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ng2_1.log
+[run ] qa_sv         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_sv_1.log
+[run ] qa_achv_tab   ... 30/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_achv_tab_1.log
+[run ] qa_q3_old     ... 65/0 exit=0/0 GREEN  log=tools\appdata_qa\logs\qa_q3_old_2.log
+[run ] qa_q3_today   ... 63/0 exit=0/0 GREEN  log=tools\appdata_qa\logs\qa_q3_today_2.log
+[run ] qa_z1         ... 70/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_z1_1.log
+[run ] qa_mm         ... 78/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_mm_1.log
+[run ] qa_mf         ... 41/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_mf_1.log
+[run ] qa_bt         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_bt_1.log
+[run ] qa_dn         ... 70/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_dn_1.log
+[run ] qa_rf         ... 11/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_rf_1.log
+[run ] qa_r1         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_r1_1.log
+[run ] qa_r1r2       ... -/0 exit=0/0 GREEN  log=tools\appdata_qa\logs\qa_r1r2_2.log
+[run ] qa_s1         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s1_1.log
+[run ] qa_s2         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s2_1.log
+[run ] qa_s4         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s4_1.log
+[run ] qa_s5         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s5_1.log
+[run ] qa_s6         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s6_1.log
+[run ] qa_s7         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_s7_1.log
+[run ] qa_tal        ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_tal_1.log
+[run ] qa_q5         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_q5_1.log
+[run ] qa_wr         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_wr_1.log
+[run ] qa_ui         ... -/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ui_1.log
+[run ] qa_cf         ... 24/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_cf_1.log
+[run ] qa_wr0        ... 41/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_wr0_1.log
+[run ] qa_el         ... 44/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_el_1.log
+[run ] qa_rt         ... 38/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_rt_1.log
+[run ] qa_bty        ... 25/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_bty_1.log
+[run ] qa_pt         ... 33/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_pt_1.log
+[run ] qa_run        ... 83/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_run_1.log
+[run ] qa_pg         ... 
+[retry] qa_pg: RED → один изолированный повтор
+95/0 exit=0 GREEN(retry)  log=tools\appdata_qa\logs\qa_pg_retry_1.log
+[run ] qa_vlg        ... 141/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_vlg_1.log
+[run ] qa_lp         ... 455/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_lp_1.log
+[run ] qa_gb         ... 44/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_gb_1.log
+[run ] qa_mb         ... 128/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_mb_1.log
+[run ] qa_ib         ... 99/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_ib_1.log
+[run ] qa_snd        ... 153/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_snd_1.log
+[run ] qa_dr         ... 18/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_dr_1.log
+[run ] qa_cam        ... 56/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_cam_1.log
+[run ] qa_inv        ... 73/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_inv_1.log
+[run ] qa_gear       ... 245/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_gear_1.log
+[run ] qa_world      ... 169/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_world_1.log
+[run ] perf_world    ... 2/0 exit=0 GREEN  log=tools\appdata_qa\logs\perf_world_1.log
+[run ] qa_wreg       ... 
+[retry] qa_wreg: RED → один изолированный повтор
+49/0 exit=0 GREEN(retry)  log=tools\appdata_qa\logs\qa_wreg_retry_1.log
+[run ] qa_c1         ... 366/0 exit=0 GREEN  log=tools\appdata_qa\logs\qa_c1_1.log
+
+STAND         PASS  FAIL  EXIT    VERDICT        DESC
+mb_1            35     0  0       GREEN          Спавны + лучник: телеграф/уррон/упор/LOS/roll-контра/input_locked
+mb_3            34     0  0       GREEN          Мглокрысы: паника/стая/реестр/flee/XP/lock
+mb_4            26     0  0       GREEN          GameState: сейв/лоад/XP/флаги/границы
+mb_5             4     0  0       GREEN          Сейв-гейт: добитый босс не возрождается
+mb_6            14     0  0       GREEN          Стрела и input_locked: висит/оживает/попадание
+qa_ng           47     0  0       GREEN          NG+ ядро: формулы/скейл/сброс-перенос/золото/кап
+qa_ng2          22     0  0       GREEN          NG+ UX: пункт Старейшины + строка Круг N в meta_hud
+qa_sv            -     0  0       GREEN          SaveVault: roundtrip/битый сейв/нет сейва/сейв v3 run_seed+миграция v2
+qa_achv_tab     30     0  0       GREEN          SaveVault import-фаззинг + вкладка Достижения
+qa_q3_old       65     0  0/0     GREEN          Achv/daily/Ash/Altar: вчерашний daily.stamp (seed old)
+qa_q3_today     63     0  0/0     GREEN          Achv/daily/Ash/Altar: сегодняшний daily.stamp (seed today)
+qa_z1           70     0  0       GREEN          Зона-2 Пепелище: карта/зона/волны/мобы
+qa_mm           78     0  0       GREEN          Миникарта: покрытие/кадры/зоны
+qa_mf           41     0  0       GREEN          t50 туман войны в закрытых пространствах: маска мира (диск/LOS/числа 0.72/0.82/0.97), одна память на этажи хода, миникарта, сейв-раундтрип+сид-гейт, легаси-дефолт, OFF==прежнее, вайп круга
+qa_bt            -     0  0       GREEN          Ребаланс лута: Loot.on_mob_death sim
+qa_dn           70     0  0       GREEN          DmgNumbers: стыки хоста/пула/координат
+qa_rf           11     0  0       GREEN          Порядок загрузки персистентного состояния в world._ready()
+qa_r1            -     0  0       GREEN          Esc-матрица vs Shop/Journal + ClickMove-контракт
+qa_r1r2          -     0  0/0     GREEN          Цепочка r1->r2 (рестарт процесса): босс не возрождён, нет повторного лута
+qa_s1            -     0  0       GREEN          Shop/GearData/save v3 roundtrip/legacy v1
+qa_s2            -     0  0       GREEN          SettingsMenu: Esc-матрица/слайдеры/ClickMove-запись
+qa_s4            -     0  0       GREEN          Экономика фарм-цикла mob->loot->sell (20 циклов)
+qa_s5            -     0  0       GREEN          Спавн пещеры до load_game: мёртвый босс не воскресает
+qa_s6            -     0  0       GREEN          EV лута архетипов: сим 500 убийств по GearData.LOOT
+qa_s7            -     0  0       GREEN          Влияние Achv/DmgNumbers на IO автосейвов
+qa_tal           -     0  0       GREEN          Древо талантов: реестр/очки/спенд/хуки числами/сейв/NG+-вайп
+qa_q5            -     0  0       GREEN          Квестовое ядро: дыры H1..H7/D4 (пробы-дыры) + witch/q_ashen/permanent_done
+qa_wr            -     0  0       GREEN          Воин: скиллы по цели, «Рывок вепря» (рывок+стан 0.7/0.35), казнь +3 HP
+qa_ui            -     0  0       GREEN          UI: скилл-панель вне диалога/модалок, иконки талантов 12, треки полос SHRINK_BEGIN
+qa_cf           24     0  0       GREEN          Костры: один на мир, отдых/целительный отдых, ачивка-счётчик, квест q_campfires за круг
+qa_wr0          41     0  0       GREEN          Тенеплёт: спавн из координат mobs.wraiths в Пепелище (вердикт c21), бой/смерть/save-load; деревня/пещера — 0 живых спавнов
+qa_el           44     0  0       GREEN          Интерес v1 I1 «Элиты» (t34): доля 12% на сетке ±допуск + детерминизм двух проходов и ординала, статы hp x2 / урон x1.5 (скорость та же), аура+подпись «Элитный» и тумблер bold_fx, серебро x3 точно + доп. гарантированный предмет + pity-хук, сейв-раундтрип elite_pity (легаси-сейв = 0), гейты: деревня/мини-боссы/пещера вне жребия, разводка спавнеров
+qa_rt           38     0  0       GREEN          Интерес v1 I2 «Ритм в пути» (t35): часы дня (фаза/аддитивный сейв/легаси-дефолты/сброс с кругом), ночные патрули в loc-сценах (есть ночью, дома только на проходимых дорогах, рассвет разобрал, детерминизм двух сборок), ответка на шум (ровно после 3-го килла, тост-пин, пауза 45-90 с, спавн с дистанции, одна волна на заход, лимит живой, новый заход — чистый лист), гейты деревня/Пепелище/подземелье/пещера/карта, тумблер «События в пути» OFF => ноль событий
+qa_bty          25     0  0       GREEN          Интерес v1 I3 «Доска охот» (t36): детермин выбора дня (двое суток/два сида побитово), имя из кодо-слогов 20×20, цель — именованная элита I1 (hp x2, своё имя на плашке, аура; закон bold_fx), маркер «†» зоны цели с гейтом тумана (в радиусе), награда ровно один раз (флаг-2-до-выдачи, точная выплата, канал лута +1 pity элиты сверх 2), сброс по истечении дня без штрафа, журнал показывает охоту, belt-цепь не тронута
+qa_pt           33     0  0       GREEN          Интерес v1 I4 «Pity-гарантия реликта» (t37): карточка-вспышка только на редкое (добротная/реликт/элита; обычная молчит; OFF-тумблер — ноль карточек при целых числах), дельта силы up/down/та же по канонической формуле урона + броневой счёт с «Латаной кромкой», кредиты трёх источников (+1 элита/+1 зачистка/повтор по флагу — тишина) и сброс ровно по фактической выдаче (дубль-откат и quest_relic кредита не лишают; естественный 5% не тратит), гарантия на пороге побитово против force-ролла, сейв v5 раундтрип + легаси-дефолт 0, журнал «До реликта» с планкой 16
+qa_run          83     0  0       GREEN          Смерть (t38 I5, 27.11 — мягкая): цена −20% floor, неприкосновенность экипа/сумки/класса, воскресение в деревне, счётчики/вехи 5/15, раундтрип; вайп-наследие проверено на отказном входе и арке
+qa_pg           95     0  0       GREEN(retry)   Процген: API/детерминизм/золотые сиды/BFS-достижимость/связность/uid — 50 сидов
+qa_vlg         141     0  0       GREEN          Лес деревни: ноль синглтонов t/r, зазоры ≥2, r1 у трав/спавна чист, BFS 16 целей, деревня байт-в-байт
+qa_lp          455     0  0       GREEN          Т14 подземелья: залы алтарей/портала, монотонность сетки, тупики 2×2, гейт сундука, живой пол (детерминизм/alpha/fail-safe), SCALE_CANON, физ-проба, soak 2×5с
+qa_gb           44     0  0       GREEN          Честный Гром: замах/телеграф-сектор/окно наказания + маркер цели квеста
+qa_mb          128     0  0       GREEN          Мета-прогресс смерти: rs-статистика, доска пепла 4×3 (цены 2/5/9), ретеншн 100% заработанного (t70), благословение волхвы, экран мягкой смерти («Потеряно N серебра», 27.11)
+qa_ib           99     0  0       GREEN          Регрессия t28 UI-фиксов: B-02 смерть с открытой лавкой и прокрутка реальными ЛКМ, B-03 хотбар сквозь диалог, B-04 перенос+листание длинной реплики, B-06 retry экрана итогов, B-07 двойной Esc, B-08/09 кап и гейт «Доски пепла», B-11 стопка тостов, двойной клик по покупке = одна покупка (реальный ввод push_input)
+qa_snd         153     0  0       GREEN          Звук v1: процедурный каталог >=12 (не-тишина/анти-щелчок/не-чиптюн), потолок 6 голосов, троттл, шины Master/SFX/Music, громкости immediate+meta audio.* (персист/вайп), разводка хуков
+qa_dr           18     0  0       GREEN          Дран: сдача квеста не открывает лавку (talk + реальный E), повторный E = торговец; стрелы лучника 10x4/40px (было 15x8/91px) прежней палитры, скорость 300/255 (+50%), читаемость полёта
+qa_cam          56     0  0       GREEN          t64 камера: риг следит за героем (0.20 кадра, limit_smoothed, зум 1), лимиты = пиксельные границы карт зон, 8 крайних видов деревни внутри карты и покрывают её целиком (100 %, ноль пустоты), ZoneVoid покрывает вид в малых зонах (пещера 480x352 < 640x360), снап при смене зоны/арке(g18b)/возрождении, прицел/клик-движение/миникарта/PointLight2D/тряска не съехали
+qa_inv          73     0  0       GREEN          g20a инвентарь (поставка А): I/ESC открытие-закрытие с freeze движения, живые скиллы/Q под окном, пустой инвентарь=пустые слоты, стопка 99, шкура/жила всегдашний дроп, крафт N/M, хотбар-зеркало, сейв v4 inv + миграция v3 без потерь + g19-токены, гейты окон и смерть
+qa_gear        245     0  0       GREEN          g20b экипировка (поставка Б): слоты Оружие/Броня/Оберег+силуэт, плоские +2/+4/+7 и броня −1/−2/−3 мин-1, «Урон 8+4» в подсказке, заточка 0..5 (5/7/10/12/15%, камни 1..5, без рандума, в сейве, по оружию), наборы сундуков деревня/пещера/Пепелище один раз, дроп 5% через TEST-rng, канты редкости синий/фиолетовый + инфраструктура оранжевого, прилавок Геральда и Дран после сделки, покупка в сумку без legacy-флага, переименование узла «Уход за клинком», сейв v4 аддитивно + миграция/адверсариал, мана мага (t52, 30.11): пул 40, реген бой +2 / тишина +3, steady-state 15 стрел за 60 с боя без смерти пула, легаси-воин, костёр
+qa_world       169     0  0       GREEN          t3 Мир v1: генератор карты/локаций (детерминизм, GOLDEN-WM-PIN ×5, BFS/проходы ≥2 ×16 сидов), пояса (двойной пин таблицы порталов, belt/gold формулы, brute_tier), сейв area (roundtrip 10 зон, легаси-цепочка без потерь, wm.open), живой world: риг 1536×960/704×544, ZoneVoid, цепочка деревня->мир->6 порталов->деревня, скины мобов c22, поясной скайл HP, арка (22,2), деревня/лес/map_village байт-целы, гигиена (F3/CJK/md5-пины world-атласов и скинов)
+perf_world       2     0  0       GREEN          t3 перф допуска ×1,3: медиана кадра карта мира + локации против деревни (640×360 zoom1), метод perf_vlg
+qa_wreg         49     0  0       GREEN(retry)   t4 независимая QA-регрессия мира: GOLDEN-пины composition x5 + свой кросс-хэш; BFS-связность мир+6 локаций x16 сидов (отрезанных 0, порталы/сундуки/мобы достижимы); края t59 (Minkowski 5x4, свой скан, негативный контроль) + физика==сетка 7 зон; зазоры >=14px (канон t58); пояса двойной пин + формулы + brute_tier + живой belt; сейв/резюме worldmap и локаций (user:// roundtrip, легаси-цепочка, wm.open); утечки нод x6 туда-обратно x4 раунда (прогрев 1); перф кадр <=x1,3, генерация x1,1, аллокации покоя 0
+qa_c1          366     0  0       GREEN          С1 полный плейт: спавн->деревня (квесты/лавки/сундук/костёр)->лес POI->пещера (отшельник/Гром/ключ/дверь/амулет)->Пепелище (ведьма/сундук)->арка->карта мира->6 биомов (зачистка/сундук)->возврат->ночлег->F5/F9->плановая смерть в снежной + инварианты круга; save+load на каждом чекпойнте, BFS-детектор софтлоков, вилки экономики LOOT/BALANCE, перф переходов, артефакт diag-p1/qa_c1_timeline.json
+
+TOTAL: 51 green / 0 red | checks: 2991 pass / 0 fail | 914s | auto-retries: 2 (qa_pg, qa_wreg)
+BATTERY VERDICT: GO (зелёный через ретрай: qa_pg, qa_wreg)
