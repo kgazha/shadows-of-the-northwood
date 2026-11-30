@@ -1,0 +1,176 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+[qa_world] begin
+PASS W1.0 open_world.gd загружен
+PASS W1.1 worldmap детерминистична (сетка)
+PASS W1.2 worldmap meta детерминистична
+PASS W1.3 loc_map детерминистична ×6 биомов
+PASS W1.4 GOLDEN-WM-PIN composition ×5
+PASS W1.5 worldmap 96x60, алфавит легален
+PASS W1.6 порталы на константных проходимых клетках (p)
+PASS W1.7 BFS ×16 сидов: 6 порталов+арка; в локациях портал/сундук
+PASS W1.8 closed-run проходы >=2 клетки (7 карт ×16 сидов)
+PASS W1.9 ворота: коридор x=47..48 y=57..58, ряд 59 глух (W-P0-1)
+PASS W2.1 belt_mult(0..7) = 1+0,25·b
+PASS W2.2 gold_mult(0..7) = 1+0,15·b
+PASS W2.3 таблица порталов: Chebyshev/14 == литеральные пояса (двойной пин)
+PASS W2.4 brute_tier(0..3)=1,1,2,3
+PASS W2.5 meta.belt локаций == portal_belt
+PASS W3.1 to_save: ключ "area" (аддитивно к v4)
+PASS W3.2 roundtrip area: все имена зон
+PASS W3.3 легаси без area: цепочка cave/ashen/7 этажей/village
+PASS W3.3b сейв без позиции -> деревня (паритет до-t3)
+PASS W3.4 legacy fixture: gold цел, area выведена
+PASS W3.5 flags wm.open.<biome> roundtrip
+PASS W4.0 village_v4.png байт-цел (t65-прецедент)
+PASS W4.0 forest_props_v1.png байт-цел
+PASS W4.1a старт без фриза: worldmap ленив (null сразу после _ready)
+PASS W4.1b _ensure_worldmap(): сетка построена по требованию
+PASS W4.1 worldmap_grid построен живым world
+PASS W4.2 worldmap: camera-риг == 1536×960 пиксельный rect
+PASS W4.2b teleport: герой в границах этажа мира
+PASS W4.2c ZoneVoid накрывает всю карту мира
+PASS W4.3 мир -> Снежные пустоши (штатный переход)
+PASS W4.4 локация: постройка, пояс 3, герой на этаже 19200
+PASS W4.5 чекпоинт: флаг wm.open.snow + автосейв
+PASS W4.6a мобы: spawned 6 == meta 6
+PASS W4.6b скин: атлас slime -> mobs_slime_snow_v1 (c22-метод)
+PASS W4.6c поясной скайл: slime HP == base×1,75 (b3)
+PASS W4.7 локация -> мир: возврат ровно на отель входа
+PASS W4.8 мир -> деревня: выход к северной арке (22,2)
+PASS W4.9 GameState.area отслеживает цепочку
+PASS W4.10 северная арка — интерактор на (22,2), карта деревни не тронута
+PASS W4.11 map_village.json байт-цел от пина 25.11 «Д2 лес запад»
+PASS W4.12 полная цепочка вход/выход 6/6 порталов + возврат в деревню
+PASS W5.1 глухое кольцо: периметр 7 карт ×16 сидов, БЕЗ исключений (W-P0-1)
+PASS W5.2 resume-guard: точки за краем карты отклонены на 8 этажах
+PASS W5.3 camera-риг 6 локаций == rect, каждая > вьюпорта (нет полос)
+PASS W6 open_world.gd: системный хэш строки не используется (F3)
+PASS W6 open_world.gd: CJK/лигатуры — ноль
+PASS W6 worldmap_zone.gd: системный хэш строки не используется (F3)
+PASS W6 worldmap_zone.gd: CJK/лигатуры — ноль
+PASS W6 biome_zone.gd: системный хэш строки не используется (F3)
+PASS W6 biome_zone.gd: CJK/лигатуры — ноль
+PASS W6 world_paint.gd: системный хэш строки не используется (F3)
+PASS W6 world_paint.gd: CJK/лигатуры — ноль
+PASS W6 mob_variants_v1.gd: системный хэш строки не используется (F3)
+PASS W6 mob_variants_v1.gd: CJK/лигатуры — ноль
+PASS W6 world_floor_v1.png по пину (перепин 18.11: +ROAD)
+PASS W6 world_props_v1.png по пину (перепин 18.11: +ARCH_NORTH)
+PASS W6 world_regions.json по пину
+PASS W6 mobs_variants.json по пину (перепин 26.11: skins(22), бестиарий v2)
+PASS W6 листов скинов ровно 15 (5 семейств × 3 биомных набора)
+PASS W7.1 кадрантайма == лист «Среда v1» (FNV-пины PINS_W4, палитра) 
+PASS W7.2 вода: только снег/пустошь/лес, непроходима, >=12/8/3 клеток, периметр чист
+PASS W7.3 река Чащи: 1-клеточный брод на штатной дороге (все сиды)
+PASS W7.4 тик-скинер B: int((t+фаза)/K) по кадрам детерминирован, цикл замкнут, фазы разнесены
+PASS W7.5 env_art.gd: ни одного растрового ресурса (кодо-бейк из PixelPalette)
+PASS W8.1a свежий туман — поле пустое
+PASS W8.1b диск r=2 ровно 25 клеток
+PASS W8.1c повторный reveal — ноль нового (не забывается)
+PASS W8.1d краевой диск клампится (11x11)
+PASS W8.1e за полем — «известно»
+PASS W8.2a base64 720 байт поля = 960 символов
+PASS W8.2b roundtrip discovered по base64 побайтово
+PASS W8.2c баш base64 (размер не по поля) — туман с нуля, легаси не ломается
+PASS W8.3 spawn-clearing 294 клетки (21x14 у южного края), север — туман
+PASS W8.3b арка и спавн видимы
+PASS W8.3c все шесть порталов и север — в тумане
+PASS W8.3d туман — Sprite2D-вуаль (ImageTexture, без геометрии)
+PASS W8.4a найдена подопытная клетка в туманной дали
+PASS W8.4b герой открыл ровно 441 клетку (квадрат r=10, непересечения)
+PASS W8.4c за радиусом обзора — туман (пробы cheb=14)
+PASS W8.5a портал Чащи ещё в тумане
+PASS W8.5b подсказка туманного портала
+PASS W8.5c E в тумане НЕ срабатывает + тост-подсказка
+PASS W8.6a после reveal подсказка вернулась
+PASS W8.6b вход в открытую локацию штатен
+PASS W8.6c возврат из локации всегда дозволен (отель у портала)
+PASS W8.7a портал Снежника ещё туманен
+PASS W8.7b вход в локацию открыл портал + кольцо r=3 (угол cheb=4 — туман)
+PASS W8.8a to_dict: ключ wm_fog (base64 720 байт), v остаётся 4
+PASS W8.8b легаси-сейв без ключа: туман ВЫКЛ (null), v5 (ре-пин t37), ключ круглит пустым
+PASS W8.8c discovered восстановлен из сейва (roundtrip в памяти)
+PASS W8.8d disk roundtrip: туман с диска перечеркнул послесейв-правки
+PASS W8.9 проходимость не зависит от тумана; вуаль без коллайдеров
+PASS W9.1 носитель assets/mobs_boar_v1.png есть (кодо-бейк boar_sprite_v1.gd)
+PASS W9.2 геометрия листа 64x32 == легаси (regions/TIERS.scale не плывут)
+PASS W9.3 палитра носителя чиста (RAMPS off=0)
+PASS W9.4 K0 огранычок 30x20 == 30x20 (лист-канон, x2 с 16px-дизайна)
+PASS W9.5 пропорция w/h=1.50 >= 1.4 — низкий широкий, не купол
+PASS W9.6 опознаки K0: клык BONE=4, глаз HP_RED=4 (К0)
+PASS W9.7 все 6 биомных brute-скинов пестуются с mobs_boar_v1.png
+PASS W9.8 рантайм brute.gd не грузит легаси-лист (пиксель-канон: нигде не рисуется)
+PASS W10.1a ход «Чащи» стоит в локации
+PASS W10.1b клетка хода = pick_hole-ожидание ((12, 2) == (12, 2))
+PASS W10.1c клетка хода проходима
+PASS W10.2a enter_mini -> active_area mini_forest
+PASS W10.2b внутренняя карта v2 56x3 на 3 этажа собрана
+PASS W10.2c герой на спавне хода (клетка выхода)
+PASS W10.2d лимиты камеры = границы хода v2 (этаж 48000)
+PASS W10.2e выход «тем же интерактором» стоит на спавне
+PASS W10.3a мини-босс в дальней комнате (якорь генератора)
+PASS W10.3b статы мини-босса 20/2/18 ярус1×пояс1×мини-вилка (пин t19)
+PASS W10.4a сундук хода ждёт E
+PASS W10.4b открытый сундук = ровно 1 вещь пула, реликтовая (2 аффикса)
+PASS W10.4c повторный тычок — ноль награды (сундук один раз за круг)
+PASS W10.9a лестен 3 — 4 пролётов лестниц (2 на переход)
+PASS W10.9b сундуков в забеге 2 (2..3, финальный — гарант)
+PASS W10.9c моб-спавн по комнатам есть (5 вражин в сцене t48)
+PASS W10.5a смерть мини-босса закрывает ход (q.bm.forest=1)
+PASS W10.6 выход из хода ставит героя на клетку хода
+PASS W10.7 резолвер зон пропускает mini_forest
+  [W10.8] лишние ноды: ["@AudioStreamPlayer@6133:AudioStreamPlayer", "@AudioStreamPlayer@6134:AudioStreamPlayer"]
+FAIL W10.8 прогресс-раунды хода×3: утечек нод 0, сцена переиспользуется
+PASS W10.9a сейв в ходу записан (area в сейве mini_forest)
+PASS W10.9b quickload возвращает в ход (active/area mini_forest), не в деревню
+PASS W10.9c поза = поза сейва на этаже хода (y>=48000)
+PASS W10.9d рестарт сцены резюмирует в ход (area/active/поза)
+PASS W11[steppe]a ход локации = pick_hole-ожидание и проходим
+PASS W11[steppe]b вход на этаж хода 52800 (лимиты/позиция/резолвер)
+PASS W11[steppe]c мини-босс=archer и статы по формуле (пояс 1)
+PASS W11[steppe]f мини-босс в обличье вида (лицо==лист, kind-атрибуция)
+PASS W11[steppe]d реликтовый сундук стоит
+PASS W11[steppe]e выход на клетку хода
+PASS W11[desert]a ход локации = pick_hole-ожидание и проходим
+PASS W11[desert]b вход на этаж хода 57600 (лимиты/позиция/резолвер)
+PASS W11[desert]c мини-босс=swarmling и статы по формуле (пояс 2)
+PASS W11[desert]f мини-босс в обличье вида (лицо==лист, kind-атрибуция)
+PASS W11[desert]d реликтовый сундук стоит
+PASS W11[desert]e выход на клетку хода
+PASS W11[snow]a ход локации = pick_hole-ожидание и проходим
+PASS W11[snow]b вход на этаж хода 62400 (лимиты/позиция/резолвер)
+PASS W11[snow]c мини-босс=wraith и статы по формуле (пояс 3)
+PASS W11[snow]f мини-босс в обличье вида (лицо==лист, kind-атрибуция)
+PASS W11[snow]d реликтовый сундук стоит
+PASS W11[snow]e выход на клетку хода
+PASS W11[castle]a ход локации = pick_hole-ожидание и проходим
+PASS W11[castle]b вход на этаж хода 67200 (лимиты/позиция/резолвер)
+PASS W11[castle]c мини-босс=brute и статы по формуле (пояс 2)
+PASS W11[castle]f мини-босс в обличье вида (лицо==лист, kind-атрибуция)
+PASS W11[castle]d реликтовый сундук стоит
+PASS W11[castle]e выход на клетку хода
+PASS W11[dungeon]a ход локации = pick_hole-ожидание и проходим
+PASS W11[dungeon]b вход на этаж хода 72000 (лимиты/позиция/резолвер)
+PASS W11[dungeon]c мини-босс=wraith и статы по формуле (пояс 2)
+PASS W11[dungeon]f мини-босс в обличье вида (лицо==лист, kind-атрибуция)
+PASS W11[dungeon]d реликтовый сундук стоит
+PASS W11[dungeon]e выход на клетку хода
+FAIL W11.x обход биомов: утечек нод нет (6728 == 6727)
+PASS t26[snow]: вид whisperer один в поясе и одет в атлас равенства
+PASS t26[snow]: статы/лут вида = семейство × пояс (BALANCE-формула, не новая строка)
+PASS t26[desert]: вид worm один в поясе и одет в атлас равенства
+PASS t26[desert]: статы/лут вида = семейство × пояс (BALANCE-формула, не новая строка)
+PASS t26[steppe]: вид forerunner один в поясе и одет в атлас равенства
+PASS t26[steppe]: статы/лут вида = семейство × пояс (BALANCE-формула, не новая строка)
+PASS t26[forest]: вид ambusher один в поясе и одет в атлас равенства
+PASS t26[forest]: статы/лут вида = семейство × пояс (BALANCE-формула, не новая строка)
+PASS t26[castle]: вид knight один в поясе и одет в атлас равенства
+PASS t26[castle]: статы/лут вида = семейство × пояс (BALANCE-формула, не новая строка)
+PASS t26[dungeon]: вид miner один в поясе и одет в атлас равенства
+PASS t26[dungeon]: статы/лут вида = семейство × пояс (BALANCE-формула, не новая строка)
+PASS t26: ПОЧИНКА — apply_biome_skin(snow) на носителе даёт face шептуна (был no-op)
+PASS t26: plain-remap старший — скин dungeon/wraith лицом вида не заменён
+QA_WORLD 167/169

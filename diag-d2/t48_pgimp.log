@@ -1,0 +1,395 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Инициализация проекта (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Сканирование структуры файлов…[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Загрузка глобальных имен классов…[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Проверка GDExtensions…[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Создание скриптов автозагрузки…[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Инициализация плагинов…[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Начало сканирование файлов…[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Регистрация глобальных классов… (104 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Achv[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | AchvCatalog[39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | Ash[39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | AshIcon[39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | BoldFx[39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | CaveArt[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | ClickMove[39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | DmgNumbers[39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | Elites[39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | EnvArt[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | FirstHint[39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | ForestArt[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | Fx[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | GameAudio[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | GearData[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | Inventory[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | Journal[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | Juice[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | Loot[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | MetaBoard[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | MetaHud[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | Minimap[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | OpenWorld[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | PaperEdge[39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | PixelPalette[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | ProcGen[39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | QuestsData[39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | RunSummary[39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | SaveVault[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | SettingsMenu[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | Sfx[39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | SfxCatalog[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | Shop[39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | Talents[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | UIFont[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | UiIcons[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | VillageArt[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | WorldWeapons[39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Сканирование действий… (86 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | cave_floor_v1.png[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | cave_props_v1.png[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | cave_wall_v1.png[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | handjet.ttf[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | forest_floor_v1.png[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | forest_props_v1.png[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | fx_dot.png[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | fx_dot_soft.png[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | fx_flame.png[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | fx_shard.png[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | fx_smoke.png[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | fx_spark.png[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | fx_star.png[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | theme_cave.ogg[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | theme_cave.wav[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | theme_forest.ogg[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | theme_forest.wav[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | theme_tension.ogg[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | theme_tension.wav[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | belt_handle_1.ogg[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | book_open.ogg[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | cloth_1.ogg[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | draw_knife_1.ogg[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | drop_leather.ogg[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | footstep_0.ogg[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | footstep_2.ogg[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | handle_coins_2.ogg[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | knife_slice.ogg[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | metal_pot_2.ogg[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | ui_click.ogg[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | ui_confirm.ogg[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | ui_deny.ogg[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | ui_levelup.ogg[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | cursor_arrow.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | cursor_crosshair.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | panel_frame.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | village_floor_v4.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | village_v4.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | mobs_archer_castle_v1.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | mobs_archer_steppe_v1.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | mobs_bestiary_v2.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | mobs_brute_castle_v1.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | mobs_brute_desert_v1.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | mobs_brute_dungeon_v1.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | mobs_brute_forest_v1.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | mobs_brute_snow_v1.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | mobs_brute_steppe_v1.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | mobs_slime_dungeon_v1.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | mobs_slime_forest_v1.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | mobs_slime_snow_v1.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | mobs_slime_steppe_v1.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | mobs_swarmling_desert_v1.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | mobs_swarmling_forest_v1.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | mobs_wraith_dungeon_v1.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | weapons_world_v1.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | world_floor_v1.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | world_props_v1.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | anim_tiles.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | ashen_tiles.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | brute.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | campfire.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | class_archer.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | class_mage.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | class_warrior.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | cursor_enemy.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | cursor_move.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | decor.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | dungeon_tiles.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | key.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | mobs_archer.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | mobs_boar_v1.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | mobs_swarmling.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | mobs_wraith.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | mobs_wraith_state_v1.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | npc_elder.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | npc_farmer.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | npc_hermit.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | npc_merchant.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | npc_smith.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | player.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | portraits2.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | portraits.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | projectiles.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | shadow.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | slime.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | tiles.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started Импорт или повторный импорт ассетов (86 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   1% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   2% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   3% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   4% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   5% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   6% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   8% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   9% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  10% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  11% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  12% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  13% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  14% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  16% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  17% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  18% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  19% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  20% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  21% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  22% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  24% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  25% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  26% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  27% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  28% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  29% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  31% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  32% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  33% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  34% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  35% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  36% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  37% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  39% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  40% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  41% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  42% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  43% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  44% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  45% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  47% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  48% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  49% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  50% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  51% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  52% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  54% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  55% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  56% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  57% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  58% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  59% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  60% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  62% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  63% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  64% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  65% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  66% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  67% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  68% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  70% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  71% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  72% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  73% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  74% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  75% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  77% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  78% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  79% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  80% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  81% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  82% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  83% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  85% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  86% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  87% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  88% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  89% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  90% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  91% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  93% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  94% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  95% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  96% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[  97% ] [90m[1mreimport[22m | Подготовка файлов к повторному импорту…[39m[0m
+[   0% ] [90m[1mreimport[22m | Выполнение предимпортных операций…[39m[0m
+[   0% ] [90m[1mreimport[22m | handjet.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | handjet.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | belt_handle_1.ogg[39m[0m
+[   3% ] [90m[1mreimport[22m | book_open.ogg[39m[0m
+[   4% ] [90m[1mreimport[22m | theme_tension.ogg[39m[0m
+[   5% ] [90m[1mreimport[22m | cloth_1.ogg[39m[0m
+[   6% ] [90m[1mreimport[22m | theme_forest.ogg[39m[0m
+[   8% ] [90m[1mreimport[22m | draw_knife_1.ogg[39m[0m
+[   9% ] [90m[1mreimport[22m | theme_cave.ogg[39m[0m
+[  10% ] [90m[1mreimport[22m | drop_leather.ogg[39m[0m
+[  11% ] [90m[1mreimport[22m | footstep_0.ogg[39m[0m
+[  12% ] [90m[1mreimport[22m | footstep_2.ogg[39m[0m
+[  13% ] [90m[1mreimport[22m | handle_coins_2.ogg[39m[0m
+[  14% ] [90m[1mreimport[22m | knife_slice.ogg[39m[0m
+[  16% ] [90m[1mreimport[22m | metal_pot_2.ogg[39m[0m
+[  17% ] [90m[1mreimport[22m | ui_click.ogg[39m[0m
+[  18% ] [90m[1mreimport[22m | ui_confirm.ogg[39m[0m
+[  19% ] [90m[1mreimport[22m | ui_deny.ogg[39m[0m
+[  20% ] [90m[1mreimport[22m | handjet.ttf[39m[0m
+[  21% ] [90m[1mreimport[22m | belt_handle_1.ogg[39m[0m
+[  22% ] [90m[1mreimport[22m | book_open.ogg[39m[0m
+[  24% ] [90m[1mreimport[22m | theme_tension.ogg[39m[0m
+[  25% ] [90m[1mreimport[22m | cloth_1.ogg[39m[0m
+[  26% ] [90m[1mreimport[22m | theme_forest.ogg[39m[0m
+[  27% ] [90m[1mreimport[22m | draw_knife_1.ogg[39m[0m
+[  28% ] [90m[1mreimport[22m | theme_cave.ogg[39m[0m
+[  29% ] [90m[1mreimport[22m | drop_leather.ogg[39m[0m
+[  31% ] [90m[1mreimport[22m | footstep_0.ogg[39m[0m
+[  32% ] [90m[1mreimport[22m | footstep_2.ogg[39m[0m
+[  33% ] [90m[1mreimport[22m | handle_coins_2.ogg[39m[0m
+[  34% ] [90m[1mreimport[22m | knife_slice.ogg[39m[0m
+[  35% ] [90m[1mreimport[22m | metal_pot_2.ogg[39m[0m
+[  36% ] [90m[1mreimport[22m | ui_click.ogg[39m[0m
+[  37% ] [90m[1mreimport[22m | ui_confirm.ogg[39m[0m
+[  39% ] [90m[1mreimport[22m | ui_deny.ogg[39m[0m
+[  40% ] [90m[1mreimport[22m | ui_levelup.ogg[39m[0m
+[  41% ] [90m[1mreimport[22m | dungeon_tiles.png[39m[0m
+[  42% ] [90m[1mreimport[22m | key.png[39m[0m
+[  43% ] [90m[1mreimport[22m | decor.png[39m[0m
+[  44% ] [90m[1mreimport[22m | cursor_move.png[39m[0m
+[  45% ] [90m[1mreimport[22m | cursor_enemy.png[39m[0m
+[  47% ] [90m[1mreimport[22m | class_warrior.png[39m[0m
+[  48% ] [90m[1mreimport[22m | class_mage.png[39m[0m
+[  49% ] [90m[1mreimport[22m | class_archer.png[39m[0m
+[  50% ] [90m[1mreimport[22m | campfire.png[39m[0m
+[  51% ] [90m[1mreimport[22m | brute.png[39m[0m
+[  52% ] [90m[1mreimport[22m | ashen_tiles.png[39m[0m
+[  54% ] [90m[1mreimport[22m | anim_tiles.png[39m[0m
+[  55% ] [90m[1mreimport[22m | world_props_v1.png[39m[0m
+[  56% ] [90m[1mreimport[22m | world_floor_v1.png[39m[0m
+[  57% ] [90m[1mreimport[22m | weapons_world_v1.png[39m[0m
+[  58% ] [90m[1mreimport[22m | mobs_wraith_dungeon_v1.png[39m[0m
+[  59% ] [90m[1mreimport[22m | mobs_swarmling_forest_v1.png[39m[0m
+[  60% ] [90m[1mreimport[22m | tiles.png[39m[0m
+[  62% ] [90m[1mreimport[22m | slime.png[39m[0m
+[  63% ] [90m[1mreimport[22m | shadow.png[39m[0m
+[  64% ] [90m[1mreimport[22m | projectiles.png[39m[0m
+[  65% ] [90m[1mreimport[22m | portraits.png[39m[0m
+[  66% ] [90m[1mreimport[22m | portraits2.png[39m[0m
+[  67% ] [90m[1mreimport[22m | player.png[39m[0m
+[  68% ] [90m[1mreimport[22m | npc_smith.png[39m[0m
+[  70% ] [90m[1mreimport[22m | npc_merchant.png[39m[0m
+[  71% ] [90m[1mreimport[22m | npc_hermit.png[39m[0m
+[  72% ] [90m[1mreimport[22m | npc_farmer.png[39m[0m
+[  73% ] [90m[1mreimport[22m | npc_elder.png[39m[0m
+[  74% ] [90m[1mreimport[22m | mobs_wraith_state_v1.png[39m[0m
+[  75% ] [90m[1mreimport[22m | mobs_wraith.png[39m[0m
+[  77% ] [90m[1mreimport[22m | mobs_swarmling.png[39m[0m
+[  78% ] [90m[1mreimport[22m | mobs_boar_v1.png[39m[0m
+[  79% ] [90m[1mreimport[22m | mobs_archer.png[39m[0m
+[  80% ] [90m[1mreimport[22m | cave_floor_v1.png[39m[0m
+[  81% ] [90m[1mreimport[22m | cave_props_v1.png[39m[0m
+[  82% ] [90m[1mreimport[22m | cave_wall_v1.png[39m[0m
+[  83% ] [90m[1mreimport[22m | forest_floor_v1.png[39m[0m
+[  85% ] [90m[1mreimport[22m | forest_props_v1.png[39m[0m
+[  86% ] [90m[1mreimport[22m | fx_dot.png[39m[0m
+[  87% ] [90m[1mreimport[22m | fx_dot_soft.png[39m[0m
+[  88% ] [90m[1mreimport[22m | fx_flame.png[39m[0m
+[  89% ] [90m[1mreimport[22m | fx_shard.png[39m[0m
+[  90% ] [90m[1mreimport[22m | fx_smoke.png[39m[0m
+[  91% ] [90m[1mreimport[22m | fx_spark.png[39m[0m
+[  93% ] [90m[1mreimport[22m | fx_star.png[39m[0m
+[  94% ] [90m[1mreimport[22m | cursor_arrow.png[39m[0m
+[  95% ] [90m[1mreimport[22m | handjet.ttf[39m[0m
+[  96% ] [90m[1mreimport[22m | belt_handle_1.ogg[39m[0m
+[  97% ] [90m[1mreimport[22m | book_open.ogg[39m[0m
+[  98% ] [90m[1mreimport[22m | Завершение импорта активов…[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started Импорт или повторный импорт ассетов (86 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Выполнение операций после реимпорта…[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Загрузка редактора (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Загрузка макета редактора…[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Загрузка док-панели…[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m

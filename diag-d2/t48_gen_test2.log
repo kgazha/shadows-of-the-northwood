@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+HIST тонких прогонов замка: { 9: 11, 7: 17, 5: 13, 4: 11, 3: 10, 11: 2, 22: 2, 8: 10, 38: 1, 21: 1, 13: 2, 33: 1, 1: 4, 16: 2, 6: 8, 17: 3, 24: 1, 18: 1, 23: 2, 19: 3, 25: 1, 10: 2, 15: 2, 2: 1, 20: 1, 36: 1 }
+TIME: база=1.556 мс/этаж; v2=0.804 мс/этаж (медианы); ratio=x0.52
+T48-GEN-TEST PASS fails=0
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)

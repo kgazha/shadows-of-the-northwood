@@ -1,0 +1,76 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+[qa_c1] STAGE boot t=0ms
+[qa_c1] STAGE spawn_trail t=2425ms
+[qa_c1] STAGE village_elder_quest t=2782ms
+[qa_c1] STAGE village_shops t=18651ms
+[qa_c1] STAGE village_fight t=24008ms
+[qa_c1] STAGE nav_p206_thick_los t=48439ms
+[qa_c1] STAGE village_slimes_handin_rest t=51343ms
+[qa_c1][FINDING:economy] алхимия: материалов на варку не выпало (сх=1 жм=0 brewed=1) — варка пропущена, покупка зелья засчитана
+[qa_c1] ECON village gold=52[23..80] before=0 quests=50 spend=45 kills={ "slime": 6, "swarmling": 2, "archer": 1 } ash=0 lvl=4
+[qa_c1][FINDING:balance] сверх плана убито мобов главы 1 ({ "slime": 6, "swarmling": 2, "archer": 1 }) — статический коридор 78–106 неприменим, сверяем только динамический LOOT-вилочный econ
+[qa_c1] STAGE forest_poi t=57024ms
+[qa_c1] STAGE cave t=57033ms
+[qa_c1] ECON cave gold=108[77..128] before=52 quests=0 spend=0 kills={ "boss": 1, "brute": 4 } ash=6 lvl=5
+[qa_c1] STAGE ashen t=109118ms
+WARNING: Нет файла звука: res://assets/sfx/spell.ogg
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _stream (res://scripts/game_audio.gd:299)
+       [1] play_sfx (res://scripts/game_audio.gd:116)
+       [2] sfx (res://scripts/game_audio.gd:101)
+       [3] _feel_mark_materialize (res://scripts/mob_wraith.gd:695)
+       [4] _feel_enter_stun (res://scripts/mob_wraith.gd:667)
+       [5] feel_banish (res://scripts/mob_wraith.gd:649)
+       [6] _feel_occupied (res://scripts/mob_wraith.gd:615)
+       [7] _tick_feel (res://scripts/mob_wraith.gd:470)
+       [8] _physics_process (res://scripts/mob_wraith.gd:174)
+WARNING: Нет файла звука: res://assets/sfx/spell.ogg
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn_once (res://scripts/game_audio.gd:307)
+       [1] play_sfx (res://scripts/game_audio.gd:118)
+       [2] sfx (res://scripts/game_audio.gd:101)
+       [3] _feel_mark_materialize (res://scripts/mob_wraith.gd:695)
+       [4] _feel_enter_stun (res://scripts/mob_wraith.gd:667)
+       [5] feel_banish (res://scripts/mob_wraith.gd:649)
+       [6] _feel_occupied (res://scripts/mob_wraith.gd:615)
+       [7] _tick_feel (res://scripts/mob_wraith.gd:470)
+       [8] _physics_process (res://scripts/mob_wraith.gd:174)
+[qa_c1] ECON ashen gold=264[216..310] before=133 quests=0 spend=0 kills={ "archer": 1, "swarmling": 4, "wraith": 2, "boss2": 1 } ash=7 lvl=6
+[qa_c1] STAGE worldmap_arch t=142985ms
+[qa_c1] STAGE loc_steppe t=149159ms
+[qa_c1] ECON loc_steppe gold=350[271..359] before=264 quests=0 spend=0 kills={ "archer": 1, "brute_t1": 2, "slime": 3 } ash=8 lvl=6
+[qa_c1] STAGE loc_forest t=190947ms
+[qa_c1][FINDING:hole] checkpoint[loc_forest_enter]: hp после load 17 != 18
+[qa_c1] ECON loc_forest gold=401[357..436] before=350 quests=0 spend=0 kills={ "brute_t1": 3, "slime": 4, "swarmling": 2 } ash=8 lvl=6
+[qa_c1] STAGE loc_desert t=238164ms
+[qa_c1] ECON loc_desert gold=470[431..489] before=423 quests=0 spend=0 kills={ "brute_t2": 2, "swarmling": 4 } ash=8 lvl=6
+[qa_c1] STAGE loc_castle t=279364ms
+[qa_c1] ECON loc_castle gold=555[478..592] before=470 quests=0 spend=0 kills={ "archer": 4, "brute_t2": 3 } ash=8 lvl=7
+[qa_c1] STAGE loc_dungeon t=315746ms
+[qa_c1] ECON loc_dungeon gold=639[563..665] before=555 quests=0 spend=0 kills={ "brute_t2": 2, "slime": 2, "wraith": 2 } ash=8 lvl=7
+[qa_c1] STAGE loc_snow t=363718ms
+[qa_c1] ECON loc_snow gold=700[647..748] before=639 quests=0 spend=0 kills={ "brute_t3": 2, "slime": 3, "wraith": 1 } ash=8 lvl=7
+[qa_c1] STAGE belt1_mini_snow t=408976ms
+ERROR: String formatting error: a number is required.
+   at: validated_evaluate (core/variant/variant_op.h:770)
+   GDScript backtrace (most recent call first):
+       [0] stage_belt1_mini (res://qa_c1.gd:2185)
+       [1] interact_with (res://qa_c1.gd:602)
+       [2] _wait_pred (res://qa_c1.gd:657)
+[qa_c1] STAGE return_home_rest t=531401ms
+[qa_c1] STAGE belt1_board t=553921ms
+[qa_c1] STAGE pushout_guard t=557050ms
+[qa_c1] STAGE death_snow t=557822ms
+[qa_c1] STAGE post_death_invariants t=577631ms
+[qa_c1] артефакт: C:/Users/gazhakv/Documents/deepseek-harness/default-workspace/diag-p1/qa_c1_timeline.json
+[qa_c1] итог: 366/366 pass, находок: 3
+QA_C1 366/366
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

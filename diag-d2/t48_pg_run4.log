@@ -1,0 +1,110 @@
+ERROR: Could not create directory: 'C:/Users/gazhakv/AppData/Roaming/Godot/app_userdata/Тени Северного Леса'.
+   at: make_dir_recursive (core/io/dir_access.cpp:179)
+ERROR: Error attempting to create data dir: C:/Users/gazhakv/AppData/Roaming/Godot/app_userdata/Тени Северного Леса.
+   at: ensure_user_data_dir (core/os/os.cpp:442)
+ERROR: Could not create directory: 'user://logs'.
+   at: make_dir_recursive (core/io/dir_access.cpp:179)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+PASS: PG1a: mixi детерминирован и возвращает int (6 троек, двойной вызов)
+PASS: PG1b: mixi возвращает exactly int (TYPE_INT)
+PASS: PG1c: mixi различает разные входы (6 троек → 6 разных значений)
+PASS: PG1d: seed_zone(42,"cave",1) детерминирован
+PASS: PG1e: seed_zone различает зону (cave!=ashen)
+PASS: PG1f: seed_zone различает волну (cave,w1!=cave,w2)
+PASS: PG1g: seed_daily("1747500000") детерминирован
+PASS: PG2a GOLDEN-CAVE-PIN: seed_zone(42,"cave",1) → cave_map → канон-хеш == запиненный golden
+  [GOLDEN-CAVE-PIN] фактический хеш = -1017898612486188285
+PASS: PG2b GOLDEN-ASHEN-PIN: seed_zone(42,"ashen",1) → ashen_map → канон-хеш == запиненный golden
+  [GOLDEN-ASHEN-PIN] фактический хеш = 8636615847371749653
+PASS: PG3a: cave 30×22, сетка 22 строки равной длины (50 сидов)
+PASS: PG3b: ashen 40×30, сетка 30 строк равной длины (50 сидов)
+PASS: PG4a: cave_map детерминирован (двойной вызов, 50 сидов)
+PASS: PG4b: ashen_map детерминирован (двойной вызов, 50 сидов)
+PASS: PG5a: cave door/chest/boss/boss_trigger ровно по одному (50 сидов)
+PASS: PG5b: ashen boss==1, chests[0] ровно один (50 сидов)
+PASS: PG6a: cave закрытая: stairs_out/hermit/boss/boss_trigger достижимы из spawn (50)
+PASS: PG6a2: cave открытая: chest достижим из spawn (50)
+PASS: PG6b: ashen: exit_portal/boss/chests[0] достижимы из spawn (50)
+PASS: PG7a: cave spawn/stairs_out/hermit/boss/boss_trigger на проходимых клетках (50)
+PASS: PG7b: ashen spawn/exit_portal/boss на проходимых клетках (50)
+PASS: PG8a: cave открытая: все проходимые в одном компоненте пола, карманов ≥2 нет (50)
+PASS: PG8b: ashen: все проходимые в одном компоненте пола, карманов ≥2 нет (50)
+PASS: PG9a: cave chest uid "chest@x,y" разбирается обратно в мета-координаты (50)
+PASS: PG9b: ashen chests[0] uid "chest@x,y" разбирается обратно (50)
+PASS: PG10a: place_units детерминирован (двойной вызов на одной карте, обе зоны, 50 сидов)
+PASS: PG10a2: place_units(seed, map, zone) == place_units(seed, map, zone, 1) — канон 3-arg (обе зоны, 50)
+PASS: PG10b: все юниты на проходимых клетках (волны 1..5, обе зоны, 50 сидов)
+PASS: PG10b2: ни один юнит не стоит точно на координате якоря POI (волны 1..5, обе зоны, 50)
+PASS: PG10b3: попарно chebyshev >= 2 между юнитами (волны 1..5, обе зоны, 50)
+PASS: PG10b4: капсы по видам не превышены, капсы из data/proc_profiles.json (волны 1..5, обе зоны, 50)
+PASS: PG10c GOLDEN-PLACE: place_units(0, data/map_cave.json, "cave") == 11 брутов эталона (позиции) + chest_bonus==0
+PASS: PG10d: chest_bonus = 1 при wave>=3, 0 при wave 1..2 (волны 1..5, обе зоны, 5 сидов)
+PASS: PG11a: зона взаимодействия сундука (8-окрестность, CaveChest r=14+бокс) целиком закрыта в CLOSED (50 сидов)
+PASS: PG11b: дверь не сирота — у неё есть достижимый в CLOSED подход снаружи (50 сидов)
+PASS: PG12[forest]a: generate бит-в-бит при повторе (8 сидов)
+PASS: PG12[forest]b: этажность/комнаты/центры (8 сидов)
+PASS: PG12[forest]c: связность этажей (карманы/лестницы/сундуки/босс/мобы) (8 сидов)
+PASS: PG12[forest]d: мини-босс в дальней комнате финала (BFS-max) (8 сидов)
+PASS: PG12[forest]e: якоря entrance/chest/boss разнесены (8 сидов)
+PASS: PG12[forest]f: периметр и разделители глухие (8 сидов)
+PASS: PG12[forest]i: грамматика — зал ровно один, коридоры 1..2 без поля (8 сидов)
+PASS: PG12[forest]g: GOLDEN-MINI-PIN генератора ×8
+PASS: PG12[forest]j: генерация <= 2.0 мс/этаж (медиана 1.843) — метрика t48
+PASS: PG12[forest]h: pick_hole на loc_forest (клетка/дистанции/достижимость, 8 сидов)
+PASS: PG12[steppe]a: generate бит-в-бит при повторе (8 сидов)
+PASS: PG12[steppe]b: этажность/комнаты/центры (8 сидов)
+PASS: PG12[steppe]c: связность этажей (карманы/лестницы/сундуки/босс/мобы) (8 сидов)
+PASS: PG12[steppe]d: мини-босс в дальней комнате финала (BFS-max) (8 сидов)
+PASS: PG12[steppe]e: якоря entrance/chest/boss разнесены (8 сидов)
+PASS: PG12[steppe]f: периметр и разделители глухие (8 сидов)
+PASS: PG12[steppe]i: грамматика — зал ровно один, коридоры 1..2 без поля (8 сидов)
+PASS: PG12[steppe]g: GOLDEN-MINI-PIN генератора ×8
+PASS: PG12[steppe]j: генерация <= 2.0 мс/этаж (медиана 1.607) — метрика t48
+PASS: PG12[steppe]h: pick_hole на loc_steppe (клетка/дистанции/достижимость, 8 сидов)
+PASS: PG12[desert]a: generate бит-в-бит при повторе (8 сидов)
+PASS: PG12[desert]b: этажность/комнаты/центры (8 сидов)
+PASS: PG12[desert]c: связность этажей (карманы/лестницы/сундуки/босс/мобы) (8 сидов)
+PASS: PG12[desert]d: мини-босс в дальней комнате финала (BFS-max) (8 сидов)
+PASS: PG12[desert]e: якоря entrance/chest/boss разнесены (8 сидов)
+PASS: PG12[desert]f: периметр и разделители глухие (8 сидов)
+PASS: PG12[desert]i: грамматика — зал ровно один, коридоры 1..2 без поля (8 сидов)
+PASS: PG12[desert]g: GOLDEN-MINI-PIN генератора ×8
+PASS: PG12[desert]j: генерация <= 2.0 мс/этаж (медиана 1.395) — метрика t48
+PASS: PG12[desert]h: pick_hole на loc_desert (клетка/дистанции/достижимость, 8 сидов)
+PASS: PG12[snow]a: generate бит-в-бит при повторе (8 сидов)
+PASS: PG12[snow]b: этажность/комнаты/центры (8 сидов)
+PASS: PG12[snow]c: связность этажей (карманы/лестницы/сундуки/босс/мобы) (8 сидов)
+PASS: PG12[snow]d: мини-босс в дальней комнате финала (BFS-max) (8 сидов)
+PASS: PG12[snow]e: якоря entrance/chest/boss разнесены (8 сидов)
+PASS: PG12[snow]f: периметр и разделители глухие (8 сидов)
+PASS: PG12[snow]i: грамматика — зал ровно один, коридоры 1..2 без поля (8 сидов)
+PASS: PG12[snow]g: GOLDEN-MINI-PIN генератора ×8
+PASS: PG12[snow]j: генерация <= 2.0 мс/этаж (медиана 1.654) — метрика t48
+PASS: PG12[snow]h: pick_hole на loc_snow (клетка/дистанции/достижимость, 8 сидов)
+PASS: PG12[castle]a: generate бит-в-бит при повторе (8 сидов)
+PASS: PG12[castle]b: этажность/комнаты/центры (8 сидов)
+PASS: PG12[castle]c: связность этажей (карманы/лестницы/сундуки/босс/мобы) (8 сидов)
+PASS: PG12[castle]d: мини-босс в дальней комнате финала (BFS-max) (8 сидов)
+PASS: PG12[castle]e: якоря entrance/chest/boss разнесены (8 сидов)
+PASS: PG12[castle]f: периметр и разделители глухие (8 сидов)
+PASS: PG12[castle]i: грамматика — зал ровно один, коридоры 1..2 без поля (8 сидов)
+PASS: PG12[castle]g: GOLDEN-MINI-PIN генератора ×8
+PASS: PG12[castle]j: генерация <= 2.0 мс/этаж (медиана 1.403) — метрика t48
+PASS: PG12[castle]h: pick_hole на loc_castle (клетка/дистанции/достижимость, 8 сидов)
+PASS: PG12[dungeon]a: generate бит-в-бит при повторе (8 сидов)
+PASS: PG12[dungeon]b: этажность/комнаты/центры (8 сидов)
+PASS: PG12[dungeon]c: связность этажей (карманы/лестницы/сундуки/босс/мобы) (8 сидов)
+PASS: PG12[dungeon]d: мини-босс в дальней комнате финала (BFS-max) (8 сидов)
+PASS: PG12[dungeon]e: якоря entrance/chest/boss разнесены (8 сидов)
+PASS: PG12[dungeon]f: периметр и разделители глухие (8 сидов)
+PASS: PG12[dungeon]i: грамматика — зал ровно один, коридоры 1..2 без поля (8 сидов)
+PASS: PG12[dungeon]g: GOLDEN-MINI-PIN генератора ×8
+PASS: PG12[dungeon]j: генерация <= 2.0 мс/этаж (медиана 1.602) — метрика t48
+PASS: PG12[dungeon]h: pick_hole на loc_dungeon (клетка/дистанции/достижимость, 8 сидов)
+PASS: RALL: исполнены все 94 проверок PG1–PG12 (нет оборванных блоков)
+RESULT: 95 pass / 0 fail
