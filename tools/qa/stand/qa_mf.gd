@@ -13,7 +13,10 @@ extends Node2D
 ##  * сид-гейт: память чужого забега не просачивается (clear_all при load);
 ##  * легаси-дефолт: сейв без ключа dg_fog => при первом входе зона ОТКРЫТА;
 ##  * OFF == прежнее поведение: тумблер снимает вуаль, блипы все, память идёт;
-##  * вайп круга: dg_fog = null-эквивалент (чистая память).
+##  * вайп круга: dg_fog = null-эквивалент (чистая память);
+##  * t57 (слот-находка t51 п.2): стена в линии взгляда (луч дошёл до
+##    поверхности, endpoint_solid_ok) — полумрак A_WALL_SEEN, не мрак и не
+##    «полностью чисто»; скрытая стена — по-прежнему плотный A_UNSEEN.
 
 const Main := "res://scenes/main.tscn"
 const SAVE_PATH := "user://save_morkheim.json"
@@ -134,12 +137,18 @@ func _phase_cave() -> void:
 	var nolos_alpha := _veil(key, nolos.x, nolos.y)
 	chk(nolos.x >= 0 and _close(nolos_alpha, DGF.A_NOLOS),
 			"cave: тупик за стеной в радиусе -> A_NOLOS (%s -> %.2f)" % [str(nolos), nolos_alpha])
-	# t55 F-A (контрмерка ворот t51, по СЕТКЕ а не пикселям): прозрачная стена
-	# без LOS = дыра в геометрии. Считаем по всему диску спавна: каждая
-	# opaque-клетка либо имеет LOS, либо плотная A_UNSEEN; и такие стены
-	# обязаны существовать (иначе мерка вакуумна).
-	var wall_bad := 0
-	var wall_nolos := 0
+	# t55 F-A (контрмерка ворот t51, по СЕТКЕ а не пикселям): непроходимая
+	# клетка без луча = дыра в геометрии, если светлее мрака. t57 (слот-
+	# находка t51 п.2) уточняет мерку: у стены-эндпоинта строгий канон LOS
+	# всегда false, поэтому «видна вблизи» = луч ДОШЁЛ до поверхности
+	# (endpoint_solid_ok). Стены делятся на наблюдаемые (обязаны быть в
+	# полумраке A_WALL_SEEN — светлее порога, но не чисто) и скрытые
+	# (обязаны остаться A_UNSEEN). Обе группы обязаны существовать.
+	var wall_bad := 0      # скрытая стена светлеет = дыра
+	var wall_nolos := 0    # скрытые стены (не вакуум)
+	var wall_lit := 0      # наблюдаемые стены (не вакуум)
+	var wall_lit_dark := 0 # наблюдаемая, но в мраке = обещание снято
+	var wall_lit_clear := 0 # наблюдаемая, но полностью чисто = вне коридора
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var t2 := sp + Vector2i(dx, dy)
@@ -147,13 +156,26 @@ func _phase_cave() -> void:
 				continue
 			if opaque[t2.y * w + t2.x] == 0:
 				continue
-			var has_los := FOGW.line_of_sight(sp.x, sp.y, t2.x, t2.y, solid)
-			if not has_los:
+			var a2 := _veil(key, t2.x, t2.y)
+			if not FOGW.line_of_sight(sp.x, sp.y, t2.x, t2.y, solid, true):
 				wall_nolos += 1
-				if not _close(_veil(key, t2.x, t2.y), DGF.A_UNSEEN):
+				if not _close(a2, DGF.A_UNSEEN):
 					wall_bad += 1
-	chk(wall_nolos > 0, "cave: в диске спавна есть стены без LOS (n=%d — мерка не вакуумна)" % wall_nolos)
-	chk(wall_bad == 0, "cave: стена прозрачна ТОЛЬКО с LOS (дыр=%d)" % wall_bad)
+			else:
+				wall_lit += 1
+				if a2 > 0.55:
+					wall_lit_dark += 1
+				if a2 < 0.30:
+					wall_lit_clear += 1
+	chk(wall_nolos > 0, "cave: в диске спавна есть скрытые стены (n=%d — мерка не вакуумна)" % wall_nolos)
+	chk(wall_bad == 0, "cave: без луча стена — мрак (дыр=%d)" % wall_bad)
+	chk(wall_lit > 0, "cave: в диске спавна есть стены под лучом (n=%d — t57 не вакуумна)" % wall_lit)
+	chk(wall_lit_dark == 0,
+			"cave: стена под лучом светлее порога 0.55 — полумрак, не мрак (отклонений=%d)" % wall_lit_dark)
+	chk(wall_lit_clear == 0,
+			"cave: стена под лучом не «полностью чисто» (вне коридора снизу=%d)" % wall_lit_clear)
+	chk(DGF.A_WALL_SEEN >= 0.30 and DGF.A_WALL_SEEN <= 0.50,
+			"cave: A_WALL_SEEN=%.2f в капитанском коридоре 0.30–0.50" % DGF.A_WALL_SEEN)
 	# «был здесь»: телепорт в дальнюю посещённую точку — старая окрестность тусклая
 	var far := _far_seen(z, sp, rows)
 	if far.x >= 0:

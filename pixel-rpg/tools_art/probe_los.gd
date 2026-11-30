@@ -25,9 +25,18 @@ func _init() -> void:
 	# 5) соседний пол (0,0)->(1,0): видно
 	if not FOGW.line_of_sight(0, 0, 1, 0, sol):
 		print("LOS FAIL 5: соседний пол должен быть виден"); fails += 1
-	# 6) диагональ чистая (0,0)->(2,2): стена (2,1) вне трассы 45°? нет —
-	#    45°-луч идёт (1,1),(2,2): (2,1) не на пути => видно
+	# 6) диагональ чистая (0,0)->(2,2): стена (2,1) вне трассы 45° => видно
 	if not FOGW.line_of_sight(0, 0, 2, 2, sol):
 		print("LOS FAIL 6: чистая диагональ должна быть видна"); fails += 1
-	print("PROBE_LOS %s" % ("OK 6/6" if fails == 0 else "FAIL %d" % fails))
+	# 7) t57: стена-эндпоинт с endpoint_solid_ok=true (0,0)->(5,0) — видна
+	if not FOGW.line_of_sight(0, 0, 5, 0, sol, true):
+		print("LOS FAIL 7: стена под лучом обязана быть видна (полумрак)"); fails += 1
+	# 8) t57: та же стена, но за ДРУГОЙ стеной (0,0)->(5,0) через... нет:
+	#    (4,0)->(5,0) трасса чистая; берём (0,0)->(5,0) с доп. стеной (3,0)
+	var wall2 := {Vector2i(2, 1): 1, Vector2i(5, 0): 1, Vector2i(3, 0): 1}
+	var sol2 := func(x: int, y: int) -> bool:
+		return wall2.has(Vector2i(x, y))
+	if FOGW.line_of_sight(0, 0, 5, 0, sol2, true):
+		print("LOS FAIL 8: стена за стеной видеться не обязана"); fails += 1
+	print("PROBE_LOS %s" % ("OK 8/8" if fails == 0 else "FAIL %d" % fails))
 	quit(0 if fails == 0 else 1)

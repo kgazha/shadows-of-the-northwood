@@ -92,7 +92,13 @@ func reveal_disk(c: Vector2i, r: int) -> int:
 ##     (промежуточной), а не на проходимой — иначе сквозь стены «видно»,
 ##     а по открытому коридору — нет. Канон: в середине луча блокируют
 ##     непрозрачные клетки; стартовая свободна, конечная проверяется.
-static func line_of_sight(ax: int, ay: int, bx: int, by: int, solid: Callable) -> bool:
+## t57 (30.11, слот-находка t51 п.2): endpoint_solid_ok=true — луч «видит»
+## непрозрачную КОНЕЧНУЮ клетку (стена сама наблюдаема вблизи; раньше её же
+## непрозрачность и убивала LOS => стена с лучом была неотличима от мрака).
+## Промежуточные клетки блокируют по-прежнему; default false — весь прежний
+## зов (пол-эндпоинты, якоря, карта мира) ведёт себя байт-в-байт как раньше.
+static func line_of_sight(ax: int, ay: int, bx: int, by: int, solid: Callable,
+		endpoint_solid_ok := false) -> bool:
 	var dx := absi(bx - ax)
 	var dy := absi(by - ay)
 	var sx := 1 if bx > ax else -1
@@ -103,7 +109,7 @@ static func line_of_sight(ax: int, ay: int, bx: int, by: int, solid: Callable) -
 	# шаг не больше max(dx,dy)+1 — цикл ограничен явно (без while true)
 	for _step in range(maxi(dx, dy) + 1):
 		if x == bx and y == by:
-			return not solid.call(x, y)
+			return endpoint_solid_ok or not solid.call(x, y)
 		if _step > 0 and solid.call(x, y):
 			return false  # луч уткнулся в стену — за стеной не подглядываем
 		var e2 := 2 * err
@@ -114,7 +120,7 @@ static func line_of_sight(ax: int, ay: int, bx: int, by: int, solid: Callable) -
 			err += dx
 			y += sy
 		if x == bx and y == by:
-			return not solid.call(x, y)
+			return endpoint_solid_ok or not solid.call(x, y)
 	return false
 
 ## t50 (30.11): сброс памяти (вайп круга в рамках процесса).

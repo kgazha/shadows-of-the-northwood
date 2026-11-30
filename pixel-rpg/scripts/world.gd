@@ -16,9 +16,12 @@ const DGF := preload("res://scripts/dungeon_fog.gd")
 ## 1 px, масштаб 16, z=900 — паттерн wm_fog), перерисовка ТОЛЬКО на смене
 ## клетки героя/памяти, в покое — ноль работы (перф-пины не шевелятся).
 ## Числа прозрачности — DGF (0.72 был-здесь / 0.82 радиус-без-LOS / 0.97
-## нехоженое); в радиусе с линией взгляда — чисто. Тумблер fog_dungeons=OFF
-## или зона-вне-списка: вуаль не надевается (прежнее поведение посимвольно).
-const FOG_COLORS := [Color(0, 0, 0, 0), Color(0, 0, 0, 0.72), Color(0, 0, 0, 0.82), Color(0, 0, 0, 0.97)]
+## нехоженое); в радиусе с линией взгляда — чисто. t57 (30.11): [4] —
+## полумрак НАБЛЮДАЕМОЙ стены (A_WALL_SEEN 0.42): стена с лучом видна вблизи,
+## без луча — плотная. Тумблер fog_dungeons=OFF или зона-вне-списка: вуаль не
+## надевается (прежнее поведение посимвольно).
+const FOG_COLORS := [Color(0, 0, 0, 0), Color(0, 0, 0, 0.72), Color(0, 0, 0, 0.82),
+		Color(0, 0, 0, 0.97), Color(0, 0, 0, DGF.A_WALL_SEEN)]
 const FOG_ROWS_CACHE := 4
 var _dg_spr := {}      # zone_key -> Sprite2D (живёт под контейнером зоны)
 var _dg_img := {}      # zone_key -> Image
@@ -232,12 +235,18 @@ func _refresh_dg_veil(key: String, zi: Dictionary, z) -> void:
 			if x == c.x and y == c.y:
 				img.set_pixel(x, y, FOG_COLORS[0])
 				continue
-			# t55 F-A: ПРОЗРАЧНОСТЬ СТЕНЫ — ТОЛЬКО С ЛИНИЕЙ ВЗГЛЯДА (прежде
-			# opaque-клетка квадрата красилась 0.0 безусловно: геометрия
-			# просвечивала сквозь стены — «прозрачные стены» cave 254,
-			# ashen 169, forest 357, castle 303 на кадр). Пол без LOS — 0.82.
+			# t55 F-A: прозрачность пола — только с LOS (прежде opaque-клетка
+			# квадрата красилась 0.0 безусловно: геометрия просвечивала сквозь
+			# стены — «прозрачные стены» cave 254, ashen 169, forest 357,
+			# castle 303 на кадр). Пол без LOS — 0.82.
+			# t57 (30.11, слот-находка t51 п.2): у стены-эндпоинта строгий
+			# канон LOS всегда false (саму стену «не видно» по концу луча) —
+			# ветка «стена с лучом» была МЁРТВОЙ, стена вблизи не отличалась
+			# от мрака. Мерка вида для стен: endpoint_solid_ok=true (луч дошёл
+			# до поверхности) -> полумрак A_WALL_SEEN; без луча — плотный.
 			if opaque[row + x] != 0:
-				img.set_pixel(x, y, FOG_COLORS[0] if _dg_los(c, opaque, w, h, x, y)
+				img.set_pixel(x, y, FOG_COLORS[4]
+						if _dg_los(c, opaque, w, h, x, y, true)
 						else FOG_COLORS[3])
 			elif _dg_los(c, opaque, w, h, x, y):
 				img.set_pixel(x, y, FOG_COLORS[0])
@@ -249,12 +258,17 @@ func _refresh_dg_veil(key: String, zi: Dictionary, z) -> void:
 	_dg_ver[key] = int(z.version)
 
 ## Линия взгляда по клеткам (Bresenham FogWar): стены — opaque-битовка зоны.
-func _dg_los(c: Vector2i, opaque: PackedByteArray, w: int, h: int, x: int, y: int) -> bool:
+## t57 (30.11): endpoint_solid_ok=true — мерка «луч ДОШЁЛ до поверхности»
+## для наблюдаемой стены; строгий канон на стене-эндпоинте всегда false
+## (ветка «стена с лучом» была мёртвой). Пол, якоря, walkable-эндпоинты
+## зовут без флага — поведение байт-в-байт как в t55.
+func _dg_los(c: Vector2i, opaque: PackedByteArray, w: int, h: int, x: int, y: int,
+		endpoint_solid_ok := false) -> bool:
 	var solid := func(sx: int, sy: int) -> bool:
 		if sx < 0 or sy < 0 or sx >= w or sy >= h:
 			return true
 		return opaque[sy * w + sx] != 0
-	return FOGW.line_of_sight(c.x, c.y, x, y, solid)
+	return FOGW.line_of_sight(c.x, c.y, x, y, solid, endpoint_solid_ok)
 
 ## t55 F-D (30.11): свёртка rows за O(h) — детект перестройки карты без
 ## выделения копий и сравнения массивов строк на каждый кадр.
