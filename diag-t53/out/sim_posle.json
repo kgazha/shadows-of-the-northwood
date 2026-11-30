@@ -1,0 +1,77 @@
+{
+ "boot": true,
+ "boot_dialog": false,
+ "boot_modal": false,
+ "campfire": 40,
+ "campfire_pool": 40,
+ "clock": {
+  "cast_ok": true,
+  "cd_after_120_frames": 2.00000000000001,
+  "cd_after_cast": 4.0
+ },
+ "deepwell": {
+  "expected": 57,
+  "pool_no_affix": 50,
+  "pool_with_affix": 57
+ },
+ "fight_120": {
+  "dry_t": 68.2833333333333,
+  "end_mana": 2,
+  "min_before": 6,
+  "pool": 40,
+  "sec": 120.0,
+  "shots": 26,
+  "wasted_cd": 993
+ },
+ "fight_60": {
+  "dry_t": -1.0,
+  "end_mana": 8,
+  "min_before": 10,
+  "pool": 40,
+  "sec": 60.0,
+  "shots": 15,
+  "wasted_cd": 0
+ },
+ "gain_combat_20": 18,
+ "gain_peace_20": 27,
+ "head": "см. тег стейджа в имени артефакта",
+ "legacy": {
+  "class": "mage",
+  "loaded": true,
+  "mana": 40,
+  "max_mana": 40
+ },
+ "potion": {
+  "herbs": 1,
+  "hp": 4,
+  "mana": 28,
+  "pool": 40
+ },
+ "skirmishes": {
+  "after_pause": [
+   40,
+   40,
+   40
+  ],
+  "low_after_fight": [
+   24,
+   24,
+   24
+  ],
+  "pool": 40,
+  "shots": [
+   5,
+   5,
+   5
+  ]
+ },
+ "warrior": {
+  "mana": 0,
+  "max_mana": 0
+ },
+ "warrior_clean": {
+  "mana": 0,
+  "max_mana": 0
+ },
+ "_rev": "HEAD"
+}
