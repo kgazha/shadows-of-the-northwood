@@ -455,6 +455,21 @@ func _dg_known(t: Vector2i) -> bool:
 		return false
 	return (GameState.dg_fog.zones[z] as RefCounted).is_seen(t.x, t.y)
 
+## t55 F-B (30.11): гейт БЛИПА ЯКОРЕЙ в закрытой зоне — «якорь наблюдался
+## хоть раз» (флаг Zone.poi, ставится тиком world при LOS-видимости). Те же
+## внешние условия, что у _dg_known (вне закрытых зон / нет модели / OFF —
+## always-known: прежнее поведение); различие — внутренняя мерка: poi-флаг,
+## а не seen-диск (диск широче: его может закрыть лучом чужая клетка).
+func _dg_poi_known(t: Vector2i) -> bool:
+	var z := _dg_zone_of(_zone)
+	if z == "":
+		return true
+	if GameState.dg_fog == null or not GameState.fog_dungeons:
+		return true
+	if not GameState.dg_fog.zones.has(z):
+		return false
+	return (GameState.dg_fog.zones[z] as RefCounted).call("is_poi_seen", t.x, t.y)
+
 ## Ключ памяти DungeonFog по имени зоны миникарты ("" — не закрытая зона).
 static func _dg_zone_of(zone: String) -> String:
 	if zone == "cave" or zone == "ashen":
@@ -523,8 +538,12 @@ func paint(ci: CanvasItem) -> void:
 		if _zone == "worldmap" and not _fog_known(poi["t"]):
 			continue
 		# t50 (30.11): в закрытых зонах блип зажигается только после первого
-		# наблюдения (клетка посещена) — туман не подглядывает сундуки/порты
-		if not _dg_known(poi["t"]):
+		# наблюдения — туман не подглядывает сундуки/порты. t55 F-B (30.11,
+		# находка ворот t51): для ЯКОРЕЙ (лестницы/сундуки/порталы/NПС) мерка
+		# строже seen-диска: блип = «якорь хоть раз попал в LOS-видимое
+		# множество» (флаг Zone.poi), а не «клетка заделась диском соседней
+		# посещённой» — иначе блип светился за стеной до первого взгляда
+		if not _dg_poi_known(poi["t"]):
 			continue
 		_blip(ci, poi["t"], poi["c"], poi["s"], Vector2(ox, oy))
 	# мобы: группа "enemy" (мёртвый снят с группы — исчезает с радара сам)

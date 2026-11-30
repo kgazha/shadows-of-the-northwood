@@ -2182,7 +2182,7 @@ func stage_belt1_mini() -> void:
 	if not chk("belt1: сцена хода построена (mini_grids.snow)", mz != null, "nil"):
 		return
 	var nf := int(mz._meta_v2.get("n_floors", 0))
-	chk("belt1: карта хода %dx%d — %d этажа t48 (этаж 56x32 + глухие разделители; вне замка 3..4, замок 4)" % [int(mz.map_w), int(mz.map_h), nf],
+	chk("belt1: карта хода %dx%s — %d этажа t48 (этаж 56x32 + глухие разделители; вне замка 3..4, замок 4)" % [int(mz.map_w), int(mz.map_h), nf],
 		int(mz.map_w) == int(MDZ.W) and nf >= 3 and nf <= 4 \
 				and int(mz.map_h) == nf * int(MDZ.FLOOR_PERIOD) - int(MDZ.FLOOR_GAP),
 		"факт=%sx%s ждали=%dx(%d*%d-%d)" % [str(mz.map_w), str(mz.map_h), str(MDZ.W), nf, int(MDZ.FLOOR_PERIOD), int(MDZ.FLOOR_GAP)])

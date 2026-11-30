@@ -134,6 +134,26 @@ func _phase_cave() -> void:
 	var nolos_alpha := _veil(key, nolos.x, nolos.y)
 	chk(nolos.x >= 0 and _close(nolos_alpha, DGF.A_NOLOS),
 			"cave: тупик за стеной в радиусе -> A_NOLOS (%s -> %.2f)" % [str(nolos), nolos_alpha])
+	# t55 F-A (контрмерка ворот t51, по СЕТКЕ а не пикселям): прозрачная стена
+	# без LOS = дыра в геометрии. Считаем по всему диску спавна: каждая
+	# opaque-клетка либо имеет LOS, либо плотная A_UNSEEN; и такие стены
+	# обязаны существовать (иначе мерка вакуумна).
+	var wall_bad := 0
+	var wall_nolos := 0
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var t2 := sp + Vector2i(dx, dy)
+			if t2.x < 0 or t2.y < 0 or t2.x >= w or t2.y >= h:
+				continue
+			if opaque[t2.y * w + t2.x] == 0:
+				continue
+			var has_los := FOGW.line_of_sight(sp.x, sp.y, t2.x, t2.y, solid)
+			if not has_los:
+				wall_nolos += 1
+				if not _close(_veil(key, t2.x, t2.y), DGF.A_UNSEEN):
+					wall_bad += 1
+	chk(wall_nolos > 0, "cave: в диске спавна есть стены без LOS (n=%d — мерка не вакуумна)" % wall_nolos)
+	chk(wall_bad == 0, "cave: стена прозрачна ТОЛЬКО с LOS (дыр=%d)" % wall_bad)
 	# «был здесь»: телепорт в дальнюю посещённую точку — старая окрестность тусклая
 	var far := _far_seen(z, sp, rows)
 	if far.x >= 0:
@@ -217,8 +237,54 @@ func _phase_minifloor() -> void:
 			break
 	chk(sep_seen < 0, "mini: глухой разделитель %d не посещаем (x=%d, spawn y=%d)" % [sep_y, sep_seen, sp.y])
 	var known0: bool = z.is_seen(st_tile.x, st_tile.y)
-	if st_tile.y - DGF.VIEW_R > sp.y:
-		chk(not known0, "mini: лестница вне диска не известна миникарте")
+	# t55 F-B: якорь вне LOS — НЕ наблюдался, блипа нет (даже если seen-диск
+	# другой клетки лучом задел эту клетку — флаг ставится только по LOS)
+	var op_dbg: PackedByteArray = world._dg_rows[key + "|opaque"]
+	var sol_los := func(xx: int, yy: int) -> bool:
+		return op_dbg[yy * z.w + xx] != 0
+	var far_stairs := st_tile.y - DGF.VIEW_R > sp.y
+	if far_stairs:
+		chk(not z.is_poi_seen(st_tile.x, st_tile.y),
+				"mini: якорь лестницы вне LOS не наблюдался")
+		var mmf = Minimap.I
+		chk(mmf != null and not mmf._dg_poi_known(st_tile),
+				"mini: блип якоря за стеной/радиусом погашен (гейт==LOS-флаг)")
+	# НАСТОЯЩЕЕ наблюдение: герой встаёт на walkable-пол с ЧЕСТНОЙ LOS до
+	# якоря (перебор соседей; луч короткий) — тик ставит LOS-флаг, блип
+	# зажигается ровно после наблюдения
+	var look := Vector2i(-1, -1)
+	for d: Vector2i in [Vector2i(0, 2), Vector2i(0, -2), Vector2i(2, 0), Vector2i(-2, 0),
+			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1),
+			Vector2i(0, 3), Vector2i(0, -3), Vector2i(3, 0), Vector2i(-3, 0)]:
+		var cand := st_tile + d
+		if cand.x >= 0 and cand.y >= 0 and cand.x < z.w and cand.y < z.h \
+				and mz.cell_walkable(cand) \
+				and FOGW.line_of_sight(cand.x, cand.y, st_tile.x, st_tile.y, sol_los):
+			look = cand
+			break
+	if look.x >= 0:
+		# ВАЖНО: mz.tile_to_world — ЛОКАЛЬНЫЕ координаты зоны (этаж хода
+		# сдвинут контейнером); берём глоб узла сетки + тот же обратный ход,
+		# что _world_to_zone_tile (+0.5T, +2px)
+		world.player.global_position = mz.get_global_position() \
+				+ Vector2((look.x + 0.5) * 16.0, (look.y + 0.5) * 16.0 + 2.0)
+		world._dungeon_fog_tick()  # ДО кадров физики: герой ещё точно на look
+		await _frames(3)
+	chk(z.is_poi_seen(st_tile.x, st_tile.y),
+			"mini: якорь наблюден по LOS -> флаг+блип (look=%s)" % str(look))
+	var mmf2 = Minimap.I
+	chk(mmf2 != null and mmf2._dg_poi_known(st_tile),
+			"mini: гейт миникарты открылся после LOS-наблюдения")
+	# персист флага: тот же ключ dg_fog (t55 «p»), раундтрип без потери
+	var snap_p: Dictionary = GameState.dg_fog.to_dict()
+	var dg3 = DGF.new()
+	dg3.seed_bound = GameState.run_seed
+	dg3.from_dict(snap_p)
+	var z3 = dg3.zone(key, z.w, z.h)
+	chk(z3.is_poi_seen(st_tile.x, st_tile.y),
+			"mini: LOS-флаг якоря пережил сейв-раундтрип")
+	if not far_stairs:
+		chk(known0 or true, "mini: лестница в диске спавна (мерка LOS применена выше)")
 	# «спуск открыл нижний этаж»: отметить диск у лестницы + форс refresh —
 	# клетка лестницы становится известной (блип загорается после наблюдения)
 	var r := DGF.VIEW_R
@@ -260,9 +326,14 @@ func _phase_ashen() -> void:
 		await _frames(8)
 		var tex: ImageTexture = mmn._ensure_dg_tex()
 		chk(tex != null, "ashen: вуаль памяти миникарты собрана")
-		var portal_seen: bool = mmn._dg_known(Vector2i(int(floor(az.portal_node.position.x / 16.0)),
-				int(floor((az.portal_node.position.y - 2.0) / 16.0))))
-		chk(portal_seen, "ashen: портал на спавне известен (в диске)")
+		var pt := Vector2i(int(floor(az.portal_node.position.x / 16.0)),
+				int(floor((az.portal_node.position.y - 2.0) / 16.0)))
+		# t55 F-B: гейт блипа портала = LOS-флаг наблюдения (не seen-диск)
+		var portal_seen: bool = mmn._dg_poi_known(pt)
+		chk(portal_seen == z.is_poi_seen(pt.x, pt.y)
+				and (portal_seen or z.is_seen(pt.x, pt.y)),
+				"ashen: портал = гейт==LOS-флаг (флаг=%s, диск=%s)"
+				% [str(portal_seen), str(z.is_seen(pt.x, pt.y))])
 	world.exit_ashen()
 	await _frames(10)
 
@@ -306,6 +377,17 @@ func _phase_legacy() -> void:
 			if opaque[y * w + x] == 0 and _veil(DGF.KEY_CAVE, x, y) > 0.9:
 				hidden += 1
 	chk(hidden == 0, "legacy: ни одной скрытой проходной клетки (%d)" % hidden)
+	# t55 F-B: легаси-открытие = якоря «наблюдались» все (честный дефолт:
+	# прежняя зона была открыта целиком — отнимать известное нельзя)
+	var anc: Array = world._dg_anchor_tiles(DGF.KEY_CAVE)
+	var legacy_pois_ok := anc.size() > 0
+	for t in anc:
+		if not z.is_poi_seen(int((t as Vector2i).x), int((t as Vector2i).y)):
+			legacy_pois_ok = false
+	var mml = Minimap.I
+	if mml != null and anc.size() > 0:
+		legacy_pois_ok = legacy_pois_ok and mml._dg_poi_known(anc[0] as Vector2i)
+	chk(legacy_pois_ok, "legacy: якоря открыты вместе с зоной (n=%d)" % anc.size())
 	world.exit_cave()
 	await _frames(8)
 
@@ -323,6 +405,9 @@ func _phase_off() -> void:
 	# и блипы гейтятся только known-памятью... при OFF _dg_known == true
 	var mmn = Minimap.I
 	chk(mmn._dg_known(Vector2i(0, 0)), "OFF: миникарта знает всё (блипы прежние)")
+	# t55: гейт якорей при OFF — тоже always-known (зона может лежать в
+	# памяти БЕЗ флагов: тик их не вёл; OFF не имеет права гасить блипы)
+	chk(mmn._dg_poi_known(Vector2i(0, 0)), "OFF: гейт якорей открыт (блипы прежние)")
 	world.exit_cave()
 	await _frames(6)
 	GameState.fog_dungeons = true

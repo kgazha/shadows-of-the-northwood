@@ -83,8 +83,15 @@ func reveal_disk(c: Vector2i, r: int) -> int:
 
 ## t50 (30.11): линия взгляда по клеткам (Bresenham) — «углы за стеной не
 ## подглядываются». solid.call(x, y) -> true, если клетка непрозрачна (стена).
-## Конечная клетка проверяется: стоять в стене нельзя, а «видеть свою клетку»
-## — можно (проверяющий зовёт с включённым эндпоинтом сам, если хочет мягче).
+## Конечная клетка ПРОВЕРЯЕТСЯ на непрозрачность, стартовая — НЕТ (герой
+## стоит в своей клетке; иначе LOS лгал бы всегда, если луч начинается там).
+## t55 (30.11, находка F-A ворот t51) — ПЕРВАЯ ВЕРСИЯ ЛОМАЛА ЛОГИКУ ДВАЖДЫ,
+## обе ошибки вскрыты юнит-пробой tools_art/probe_los (4 кейса):
+##  1) прежний порядок звал solid на СТАРТЕ — герой на полу => false всегда;
+##  2) инверсия ветки: «луч уткнулся» должно срабатывать НА SOLID-клетке
+##     (промежуточной), а не на проходимой — иначе сквозь стены «видно»,
+##     а по открытому коридору — нет. Канон: в середине луча блокируют
+##     непрозрачные клетки; стартовая свободна, конечная проверяется.
 static func line_of_sight(ax: int, ay: int, bx: int, by: int, solid: Callable) -> bool:
 	var dx := absi(bx - ax)
 	var dy := absi(by - ay)
@@ -97,7 +104,7 @@ static func line_of_sight(ax: int, ay: int, bx: int, by: int, solid: Callable) -
 	for _step in range(maxi(dx, dy) + 1):
 		if x == bx and y == by:
 			return not solid.call(x, y)
-		if not solid.call(x, y):
+		if _step > 0 and solid.call(x, y):
 			return false  # луч уткнулся в стену — за стеной не подглядываем
 		var e2 := 2 * err
 		if e2 > -dy:
@@ -106,6 +113,8 @@ static func line_of_sight(ax: int, ay: int, bx: int, by: int, solid: Callable) -
 		if e2 < dx:
 			err += dx
 			y += sy
+		if x == bx and y == by:
+			return not solid.call(x, y)
 	return false
 
 ## t50 (30.11): сброс памяти (вайп круга в рамках процесса).

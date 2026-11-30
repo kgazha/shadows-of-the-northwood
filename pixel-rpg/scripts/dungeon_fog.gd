@@ -39,6 +39,11 @@ class Zone:
 	var seen := PackedByteArray()      # 1 = посещено (память, персист)
 	var cur := Vector2i(-9999, -9999)  # последняя клетка героя (дедуп тика)
 	var version := 0                   # растёт при посещении (вуаль/миникарта)
+	## t55 (30.11, находка F-B ворот t51): «якорь хоть раз попал в LOS-видимое
+	## множество» — отдельный флаг на каждую клетку-якорь (лестница/сундук/
+	## портал/НПС). seen-диск без LOS якорь за стеной зажигал ЗАДОЛГО до
+	## наблюдения; теперь блип гейтится этим флагом, а не диском.
+	var poi := {}                      # "x,y" -> 1 (персист, тем же ключом)
 
 	func _init(p_w: int, p_h: int) -> void:
 		w = p_w
@@ -57,9 +62,26 @@ class Zone:
 			seen[y * w + x] = 1
 			version += 1
 
+	## t55 F-B: флаг «якорь наблюдался по LOS» (ставит мир тиком при
+	## видимости); version++ — миникарта переклеит блипы.
+	func mark_poi(x: int, y: int) -> void:
+		var k := "%d,%d" % [x, y]
+		if not poi.has(k):
+			poi[k] = 1
+			version += 1
+
+	func is_poi_seen(x: int, y: int) -> bool:
+		return poi.has("%d,%d" % [x, y])
+
 	func open_all() -> void:
 		seen.fill(1)
 		version += 1
+
+	## t55: легаси-открытие зоны — якоря «наблюдались» все (прежняя зона была
+	## открыта целиком, отнимать известное нельзя — честный дефолт п.3).
+	func open_pois(tiles: Array) -> void:
+		for t in tiles:
+			mark_poi(int((t as Vector2i).x), int((t as Vector2i).y))
 
 	func to_b64() -> String:
 		return Marshalls.raw_to_base64(seen)
@@ -91,10 +113,15 @@ func zone(key: String, w: int, h: int) -> Zone:
 	if not zones.has(key):
 		var z := Zone.new(w, h)
 		var raw: Variant = _raw.get(key, null)
-		if raw != null and z.from_b64(String(raw)):
-			_raw.erase(key)
-			zones[key] = z
-			return z
+		if raw != null:
+			var e: Dictionary = raw if typeof(raw) == TYPE_DICTIONARY \
+					else {"s": String(raw), "p": []}
+			if z.from_b64(String(e.get("s", ""))):
+				for pk in (e.get("p", []) as Array):
+					z.poi[String(pk)] = 1
+				_raw.erase(key)
+				zones[key] = z
+				return z
 		zones[key] = z
 	return zones[key]
 
@@ -108,11 +135,14 @@ func open_all(key: String, w: int, h: int) -> void:
 	var z: Zone = zone(key, w, h)
 	z.open_all()
 
-## Сейв: {seed, {key: base64}}; пусто — памяти нет (первый круг/вайп).
+## Сейв: {seed, {key: {"s": base64, "p": ["x,y",…]}}}; пусто — памяти нет
+## (первый круг/вайп). t55: «p» — наблюдавшиеся якоря (F-B), аддитивно;
+## читатель старого формата строку-битовку принимает как {"s": строка, p=[]}.
 func to_dict() -> Dictionary:
 	var out := {"seed": seed_bound, "z": {}}
 	for k in zones:
-		out["z"][k] = (zones[k] as Zone).to_b64()
+		var z: Zone = zones[k]
+		out["z"][k] = {"s": z.to_b64(), "p": z.poi.keys()}
 	return out
 
 ## Загрузка. false — структуры нет/битая (тогда память остаётся чистой —
@@ -124,7 +154,13 @@ func from_dict(d: Dictionary) -> bool:
 	var zz: Variant = d["z"]
 	if typeof(zz) != TYPE_DICTIONARY:
 		return false
-	_raw = zz as Dictionary
+	_raw = {}
+	for k in (zz as Dictionary):
+		var e: Variant = (zz as Dictionary)[k]
+		if typeof(e) == TYPE_STRING:
+			_raw[k] = {"s": String(e), "p": []}   # прежний формат t50
+		elif typeof(e) == TYPE_DICTIONARY:
+			_raw[k] = e
 	return true
 
 ## Размеры зон известны только миру (он строит карты), поэтому загруженная
@@ -137,9 +173,13 @@ func apply_sizes(sizes: Dictionary) -> void:
 		var wh: Variant = sizes.get(k, null)
 		if wh == null:
 			continue
+		var e: Dictionary = _raw[k] if typeof(_raw[k]) == TYPE_DICTIONARY \
+				else {"s": String(_raw[k]), "p": []}
 		var z := Zone.new(int((wh as Array)[0]), int((wh as Array)[1]))
-		if not z.from_b64(String(_raw[k])):
+		if not z.from_b64(String(e.get("s", ""))):
 			continue
+		for pk in (e.get("p", []) as Array):
+			z.poi[String(pk)] = 1
 		zones[k] = z
 	_raw = {}
 
